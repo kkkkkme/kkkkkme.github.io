@@ -291,6 +291,17 @@
   .kv.col > span:last-child{display:block;text-align:left;margin-top:4px}
   .ok{color:var(--ok);font-weight:700}
   .no{color:var(--muted);font-weight:600}
+  .flag-on{
+    display:inline-block;color:var(--err);font-weight:700;font-size:12.5px;
+    background:rgba(184,64,43,.10);border:1px solid var(--err);border-radius:6px;
+    padding:1px 7px;white-space:nowrap;
+  }
+  .flag-off{color:var(--muted);font-weight:600}
+  .pre-sum{
+    margin:0 0 10px;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:700;
+    border:1px solid var(--err);background:rgba(184,64,43,.10);color:var(--err);line-height:1.5;
+  }
+  .pre-sum.none{border-color:var(--line);background:var(--field);color:var(--muted);font-weight:600}
   .sig-img{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
   .sig-img img{display:block;width:100%;height:auto}
   .danger-zone{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
@@ -534,7 +545,7 @@
 
           <section class="card">
             <h2>시술 전 체크사항</h2>
-            <p class="sub">아래 항목에 해당되는지 확인하고 체크해 주세요.</p>
+            <p class="sub">해당되는 특이사항이 있는 경우에만 체크해 주세요. (없으시면 체크하지 않으셔도 됩니다)</p>
             <div class="check-split">
               <svg class="eye-art" viewBox="0 0 200 130" aria-hidden="true" focusable="false">
                 <defs>
@@ -562,29 +573,29 @@
               <div>
                 <label class="cbox" for="pc-lasik">
                   <input type="checkbox" id="pc-lasik" data-pre="lasik">
-                  <span class="n">라식/라섹 시술 후 1년이 지난 상태</span>
+                  <span class="n">라식/라섹 시술 후 1년 미만</span>
                 </label>
                 <label class="cbox" for="pc-dry">
                   <input type="checkbox" id="pc-dry" data-pre="dry">
-                  <span class="n">결막염, 안구화상이 없고 안구건조증이 심하지 않은 상태</span>
+                  <span class="n">결막염·안구화상 또는 심한 안구건조증이 있음</span>
                 </label>
                 <label class="cbox" for="pc-double">
                   <input type="checkbox" id="pc-double" data-pre="double">
-                  <span class="n">쌍커풀수술 후 실밥이 제거된 상태</span>
+                  <span class="n">쌍커풀 수술 후 실밥 제거 전</span>
                 </label>
                 <label class="cbox" for="pc-eyeline">
                   <input type="checkbox" id="pc-eyeline" data-pre="eyeline">
-                  <span class="n">아이라인 반영구 후 탈각기간이 지난 상태</span>
+                  <span class="n">아이라인 반영구 후 탈각기간 중</span>
                 </label>
                 <label class="cbox" for="pc-filler">
                   <input type="checkbox" id="pc-filler" data-pre="filler">
-                  <span class="n">이마, 애교 필러/보톡스 후 몰딩기간이 지난 상태</span>
+                  <span class="n">이마·애교 필러/보톡스 후 몰딩기간 중</span>
                 </label>
                 <label class="cbox" for="pc-laser">
                   <input type="checkbox" id="pc-laser" data-pre="laser">
-                  <span class="n">피부잡티제거/레이저 시술 1개월이 지난 상태</span>
+                  <span class="n">피부 잡티제거/레이저 시술 후 1개월 미만</span>
                 </label>
-                <p class="warn-note">* 위 사항이 아닐 시 시술 후 생기는 모든 책임은 예약자에게 있습니다.</p>
+                <p class="warn-note">* 위 특이사항이 있는 경우 시술 전 반드시 말씀해 주세요. 알리지 않아 시술 후 생기는 문제의 책임은 예약자에게 있습니다.</p>
               </div>
             </div>
           </section>
@@ -1682,7 +1693,7 @@
   var CSV_HEAD = [
     "접수일시", "성함", "연락처", "생년월일", "방문경로", "검색어", "소개자", "주소",
     "사전설문조사", "평소 유지기간", "원하는 스타일", "모종", "컬", "두께", "길이",
-    "기존에 하던 스타일", "언더래쉬", "언더래쉬 옵션", "시술 전 체크사항", "안내사항 동의", "서명자 성함", "서명"
+    "기존에 하던 스타일", "언더래쉬", "언더래쉬 옵션", "시술 전 특이사항", "안내사항 동의", "서명자 성함", "서명"
   ];
 
   function csvCell(v){
@@ -1694,6 +1705,11 @@
     flags = flags || {};
     return items.filter(function(it){ return flags[it[0]]; })
       .map(function(it){ return it[1]; }).join(" / ");
+  }
+
+  /* 체크는 '특이사항 있음'을 뜻하므로, 없으면 없다고 적어 둔다. */
+  function csvPre(flags){
+    return csvPicked(flags, PRE_ITEMS) || "특이사항 없음";
   }
 
   function buildCsv(items){
@@ -1719,7 +1735,7 @@
         (d.prev_styles || []).join(" / "),
         d.underlash || c.underlash || "",
         d.underlash_style || "",
-        csvPicked(d.pre_checks, PRE_ITEMS),
+        csvPre(d.pre_checks),
         d.notice_agree ? "동의" : "미동의",
         d.signer_name || c.signer_name || "",
         "서명 있음"
@@ -1786,12 +1802,12 @@
     ["side_sleep", "옆으로 누워 자는 습관이 있다"]
   ];
   var PRE_ITEMS = [
-    ["lasik", "라식/라섹 시술 후 1년이 지난 상태"],
-    ["dry", "결막염, 안구화상이 없고 안구건조증이 심하지 않은 상태"],
-    ["double", "쌍커풀수술 후 실밥이 제거된 상태"],
-    ["eyeline", "아이라인 반영구 후 탈각기간이 지난 상태"],
-    ["filler", "이마, 애교 필러/보톡스 후 몰딩기간이 지난 상태"],
-    ["laser", "피부잡티제거/레이저 시술 1개월이 지난 상태"]
+    ["lasik", "라식/라섹 시술 후 1년 미만"],
+    ["dry", "결막염·안구화상 또는 심한 안구건조증이 있음"],
+    ["double", "쌍커풀 수술 후 실밥 제거 전"],
+    ["eyeline", "아이라인 반영구 후 탈각기간 중"],
+    ["filler", "이마·애교 필러/보톡스 후 몰딩기간 중"],
+    ["laser", "피부 잡티제거/레이저 시술 후 1개월 미만"]
   ];
 
   function flagRows(flags, items){
@@ -1800,6 +1816,20 @@
       var on = !!flags[it[0]];
       return '<div class="kv"><span>' + esc(it[1]) + "</span><span>" +
         (on ? '<span class="ok">체크</span>' : '<span class="no">–</span>') + "</span></div>";
+    }).join("");
+  }
+
+  /* 시술 전 체크사항은 '특이사항이 있음'을 체크하는 방식이라, 체크된 항목을 눈에 띄게 표시한다. */
+  function preRows(flags, items){
+    flags = flags || {};
+    var hits = items.filter(function(it){ return !!flags[it[0]]; });
+    var head = hits.length
+      ? '<p class="pre-sum">특이사항 ' + hits.length + '건 · 아래 항목을 확인해 주세요.</p>'
+      : '<p class="pre-sum none">특이사항 없음</p>';
+    return head + items.map(function(it){
+      var on = !!flags[it[0]];
+      return '<div class="kv"><span>' + esc(it[1]) + "</span><span>" +
+        (on ? '<span class="flag-on">있음 (주의)</span>' : '<span class="flag-off">없음</span>') + "</span></div>";
     }).join("");
   }
 
@@ -1846,7 +1876,7 @@
       "</section>" +
       '<section class="card">' +
         "<h2>시술 전 체크사항</h2>" +
-        flagRows(d.pre_checks, PRE_ITEMS) +
+        preRows(d.pre_checks, PRE_ITEMS) +
       "</section>" +
       '<section class="card">' +
         "<h2>서명</h2>" +
