@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151211" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="왁싱 동의서">
+<title>아야나뷰티 왁싱 동의서</title>
+<style>
+  :root{
+    --bg:#f6f2ee;
+    --card:#ffffff;
+    --field:#fdfbf9;
+    --ink:#2a2420;
+    --muted:#877c73;
+    --line:#e6ddd4;
+    --accent:#b26f60;
+    --accent-ink:#ffffff;
+    --accent-soft:#f8eae4;
+    --err:#b8402b;
+    --ok:#3f7457;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#151211;
+      --card:#1f1b19;
+      --field:#1a1614;
+      --ink:#efe7e1;
+      --muted:#a2958b;
+      --line:#352d28;
+      --accent:#d59b8c;
+      --accent-ink:#241715;
+      --accent-soft:#382825;
+      --err:#e8907a;
+      --ok:#8fbf9e;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:14px 16px calc(env(safe-area-inset-bottom) + 28px)}
+  .view[hidden]{display:none}
+
+  /* header */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 2px 14px}
+  .shop{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--accent);margin-bottom:2px}
+  h1{font-size:22px;line-height:1.25;margin:0;letter-spacing:-.02em}
+  h2{font-size:17px;line-height:1.35;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{font-size:13.5px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+  .small{font-size:12.5px}
+  .muted{color:var(--muted)}
+
+  /* layout */
+  .cols{display:block}
+  @media (min-width:900px){
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+    h1{font-size:24px}
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.035);
+  }
+  @media (min-width:560px){ .card{padding:20px} }
+
+  /* fields */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){ .grid-2{grid-template-columns:1fr} }
+  .field{min-width:0}
+  .fl{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)}
+  .req{color:var(--accent);font-weight:700}
+  .opt{color:var(--muted);font-weight:500;font-size:12px}
+  input[type=text],input[type=tel],input[type=date],input[type=search]{
+    width:100%;background:var(--field);border:1px solid var(--line);border-radius:11px;
+    padding:12px 13px;font:inherit;font-size:16px;color:var(--ink);min-height:48px;
+    appearance:none;-webkit-appearance:none;
+  }
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  input::placeholder{color:var(--muted);opacity:.7}
+  .field.invalid input{border-color:var(--err);box-shadow:0 0 0 3px rgba(184,64,43,.12)}
+  .err{display:none;color:var(--err);font-size:12.5px;margin:6px 0 0;font-weight:500}
+  .err.show{display:block}
+
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1px solid var(--line);background:var(--field);color:var(--ink);
+    border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;
+    min-height:40px;transition:background .15s,border-color .15s;
+  }
+  .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+
+  /* gender toggle */
+  .seg{display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:4px;max-width:320px}
+  .seg button{
+    flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;
+    padding:9px 10px;border-radius:999px;min-height:40px;cursor:pointer;
+  }
+  .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+  .price-note{font-size:12px;color:var(--muted);margin:8px 0 2px;line-height:1.5}
+
+  /* area groups */
+  .agroup{margin-top:16px}
+  .agroup-h{display:flex;align-items:baseline;gap:7px;margin-bottom:8px}
+  .agroup-h .gt{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+  .agroup-h .gc{font-size:11.5px;color:var(--muted)}
+  .achips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .achips.one{grid-template-columns:1fr}
+  @media (min-width:560px){ .achips{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))} }
+  .achip{
+    display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;
+    border:1px solid var(--line);background:var(--field);color:var(--ink);
+    border-radius:12px;padding:9px 11px;font:inherit;cursor:pointer;min-height:54px;
+    transition:background .15s,border-color .15s;
+  }
+  .achip .an{font-size:14px;font-weight:600;line-height:1.3}
+  .achip .ap{font-size:12.5px;color:var(--accent);font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  .achip .ap.none{color:var(--muted);font-weight:600}
+  .achip .as{font-size:10.5px;color:var(--muted);line-height:1.3}
+  .achip[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+  .achip[aria-pressed=true] .an,
+  .achip[aria-pressed=true] .ap,
+  .achip[aria-pressed=true] .as{color:var(--accent-ink)}
+  .achip[aria-pressed=true] .ap.none{opacity:.8}
+
+  /* checkbox rows */
+  .cbox{
+    display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border:1px solid var(--line);
+    border-radius:12px;background:var(--field);cursor:pointer;margin-bottom:8px;line-height:1.45;font-size:14.5px;
+  }
+  .cbox:last-child{margin-bottom:0}
+  input[type=checkbox]{
+    appearance:none;-webkit-appearance:none;flex:0 0 auto;width:22px;height:22px;margin:0;
+    border:1.5px solid var(--line);border-radius:6px;background:var(--card);position:relative;cursor:pointer;
+  }
+  input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  input[type=checkbox]:checked::after{
+    content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;
+    border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg);
+  }
+
+  /* info box */
+  .info-box{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+  .info-box ul{margin:0;padding-left:18px}
+  .info-box li{font-size:14px;line-height:1.65;margin-bottom:6px;color:var(--ink)}
+  .info-box li:last-child{margin-bottom:0}
+  .info-box.warn{border-color:var(--accent);background:var(--accent-soft)}
+  .info-box.warn li{color:var(--ink)}
+
+  /* accordion */
+  details.acc{border:1px solid var(--line);border-radius:12px;background:var(--field);padding:0;overflow:hidden}
+  details.acc > summary{
+    cursor:pointer;padding:13px 15px;font-size:14.5px;font-weight:600;list-style:none;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;
+  }
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+  details.acc[open] > summary::after{transform:rotate(180deg)}
+  details.acc .acc-body{padding:0 15px 14px}
+
+  /* consent */
+  .agree-all{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+    border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);
+    border-radius:13px;padding:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;
+    margin-bottom:14px;min-height:52px;
+  }
+  .agree-all .dot{
+    width:22px;height:22px;border-radius:50%;border:1.5px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;background:var(--card);
+  }
+  .agree-all.on .dot{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .consent{border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:9px;background:var(--card)}
+  .consent.on{border-color:var(--accent);background:var(--accent-soft)}
+  .consent-head{display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+  .consent-head .t{font-size:15px;font-weight:600;line-height:1.45;padding-top:1px}
+  .consent .body{font-size:13.5px;line-height:1.65;color:var(--muted);margin:9px 0 0;padding-left:33px}
+  .consent.on .body{color:var(--ink);opacity:.85}
+  .badge{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;margin-left:5px;vertical-align:2px;letter-spacing:.02em}
+  .badge.req{background:var(--accent);color:var(--accent-ink)}
+  .badge.opt{background:var(--line);color:var(--muted)}
+
+  /* signature */
+  .sig-wrap{position:relative;background:#fff;border:1.5px dashed #d8cec4;border-radius:14px;overflow:hidden}
+  #sig{display:block;width:100%;height:200px;touch-action:none;cursor:crosshair}
+  @media (min-width:900px){ #sig{height:240px} }
+  .sig-empty{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#b7aaa0;font-size:15px;pointer-events:none;
+  }
+  .sig-empty[hidden]{display:none}
+  .sig-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:1px solid transparent;border-radius:12px;padding:13px 18px;font:inherit;font-weight:600;
+    cursor:pointer;min-height:48px;background:var(--accent);color:var(--accent-ink);
+  }
+  .btn:disabled{opacity:.6;cursor:default}
+  .btn.wide{width:100%;font-size:17px;min-height:54px}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink);min-height:40px;padding:8px 13px;font-size:13px;border-radius:10px;font-weight:600}
+  .btn.danger{background:transparent;border:1px solid var(--err);color:var(--err);min-height:44px;padding:10px 16px;font-size:14px}
+  .btn.solid-danger{background:var(--err);border-color:var(--err);color:#fff;min-height:44px;padding:10px 16px;font-size:14px}
+
+  /* submit bar */
+  .submit-bar{position:sticky;bottom:0;padding:12px 0 calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(to top,var(--bg) 62%,transparent)}
+  .submit-msg{
+    background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;
+    padding:11px 14px;margin-bottom:10px;font-size:13.5px;line-height:1.55;
+  }
+  .submit-msg[hidden]{display:none}
+  .submit-msg strong{display:block;margin-bottom:3px;color:var(--err)}
+  .submit-msg ul{margin:0;padding-left:17px}
+  .submit-msg li{margin:2px 0}
+
+  /* done */
+  .done-wrap{max-width:460px;margin:0 auto;text-align:center;padding:56px 8px 40px}
+  .done-icon{
+    width:78px;height:78px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 22px;
+  }
+  .done-wrap h2{font-size:21px;margin-bottom:8px}
+  .done-wrap p{color:var(--muted);font-size:15px;margin:0 0 30px}
+
+  /* owner lock */
+  .lock-card{max-width:430px;margin:6px auto 0}
+  .pin-dots{display:flex;justify-content:center;gap:16px;margin:22px 0 4px}
+  .pin-dot{
+    width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line);
+    background:var(--field);transition:background .12s,border-color .12s;
+  }
+  .pin-dot.on{background:var(--accent);border-color:var(--accent)}
+  #e-pin{text-align:center}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+  .keypad button{
+    min-height:60px;border:1px solid var(--line);border-radius:14px;background:var(--field);
+    color:var(--ink);font:inherit;font-size:23px;font-weight:600;cursor:pointer;line-height:1;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .keypad button:active{background:var(--accent-soft);border-color:var(--accent)}
+  .keypad button.ghost-key{background:transparent;color:var(--muted);font-size:18px;font-weight:500}
+  .keypad .blank{visibility:hidden}
+  .lock-note{text-align:center;font-size:12px;color:var(--muted);margin:14px 0 0}
+
+  /* owner */
+  .tools{display:flex;gap:9px;margin-bottom:12px}
+  .tools input{flex:1;min-width:0}
+  .owner-list{margin-top:6px}
+  .row{
+    width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);
+    margin-bottom:9px;cursor:pointer;font:inherit;color:var(--ink);min-height:56px;
+  }
+  .row:active{background:var(--accent-soft)}
+  .row > span:first-child{min-width:0}
+  .row .nm{display:block;font-weight:600;font-size:15px;line-height:1.4}
+  .row .meta{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+  .row .when{font-size:12px;color:var(--muted);white-space:nowrap;align-self:flex-start;padding-top:2px}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:34px 10px;line-height:1.7}
+  .pill{display:inline-block;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+
+  /* detail */
+  .kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+  .kv:last-child{border-bottom:none}
+  .kv > span:first-child{color:var(--muted);flex:0 0 auto}
+  .kv > span:last-child{text-align:right;font-weight:500;word-break:break-word}
+  .ok{color:var(--ok);font-weight:700}
+  .no{color:var(--muted);font-weight:600}
+  .sig-img{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+  .sig-img img{display:block;width:100%;height:auto}
+  .danger-zone{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .confirm{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px;font-size:13.5px;color:var(--err)}
+  .confirm[hidden]{display:none}
+  .list-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 작성 화면 ================= -->
+  <section id="view-form" class="view">
+    <header class="top">
+      <div>
+        <div class="shop">아야나뷰티 세종점</div>
+        <h1>왁싱 시술 동의서</h1>
+      </div>
+      <button type="button" class="btn ghost" id="btn-owner">원장님 보관함</button>
+    </header>
+
+    <form id="consent-form" novalidate autocomplete="off">
+      <div class="cols">
+        <div class="col">
+
+          <section class="card">
+            <h2>고객 기본 정보</h2>
+            <p class="sub">시술 상담과 사후관리 안내에 사용됩니다.</p>
+            <div class="grid-2">
+              <div class="field" id="f-name">
+                <label class="fl" for="fld-name">성명 <span class="req">*</span></label>
+                <input type="text" id="fld-name" name="name" placeholder="홍길동" autocomplete="off" enterkeyhint="next">
+                <p class="err" id="e-name">성명을 입력해 주세요.</p>
+              </div>
+              <div class="field" id="f-phone">
+                <label class="fl" for="fld-phone">연락처 <span class="req">*</span></label>
+                <input type="tel" id="fld-phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="off">
+                <p class="err" id="e-phone">연락처를 정확히 입력해 주세요.</p>
+              </div>
+              <div class="field">
+                <label class="fl" for="fld-birth">생년월일 <span class="opt">선택</span></label>
+                <input type="date" id="fld-birth" name="birth">
+              </div>
+              <div class="field">
+                <label class="fl" for="fld-date">시술일</label>
+                <input type="date" id="fld-date" name="treat_date">
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>시술 부위</h2>
+            <p class="sub">오늘 받으실 부위를 골라 주세요. 성별을 선택하면 해당 가격이 표시됩니다.</p>
+            <div class="seg" id="gender-seg" role="group" aria-label="성별 선택">
+              <button type="button" data-gender="f" aria-pressed="false">여자</button>
+              <button type="button" data-gender="m" aria-pressed="false">남자</button>
+            </div>
+            <p class="price-note">가격은 네이버 예약 시술메뉴 기준입니다(2026. 12. 확인). 표시가 없는 부위는 상담 후 안내드립니다.</p>
+            <div id="area-groups"></div>
+            <div id="etc-wrap" hidden style="margin-top:10px">
+              <input type="text" id="fld-area-etc" placeholder="그 외 부위 직접 입력 (예: 턱, 등 전체)" autocomplete="off">
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>체크 항목</h2>
+            <p class="sub">해당되는 항목이 있으면 체크해 주세요. 원장님이 상담에서 다시 확인합니다.</p>
+            <label class="cbox"><input type="checkbox" class="chk" data-check="wound"><span>시술 부위에 상처나 염증이 있습니다</span></label>
+            <label class="cbox"><input type="checkbox" class="chk" data-check="laser"><span>레이저·필링을 최근 2주 내 받았습니다</span></label>
+            <label class="cbox"><input type="checkbox" class="chk" data-check="sensitive"><span>피부가 매우 예민합니다</span></label>
+            <label class="cbox"><input type="checkbox" class="chk" data-check="pregnant"><span>임신 중입니다</span></label>
+          </section>
+
+          <section class="card">
+            <h2>시술 전 확인해야 할 금기사항</h2>
+            <p class="sub">아래에 해당하는 경우에는 시술이 어려울 수 있습니다. 편하게 말씀해 주세요.</p>
+            <div class="info-box warn">
+              <ul>
+                <li>시술 부위에 상처·피부염·발진이 있는 경우</li>
+                <li>최근 2주 내 레이저 제모·필링을 받은 경우</li>
+                <li>임신 중이거나 면역억제제를 복용 중인 경우</li>
+                <li>피부가 매우 예민하거나 최근 일광화상을 입은 경우</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>사후관리 안내</h2>
+            <p class="sub">시술 후 회복을 위해 꼭 확인해 주세요.</p>
+            <details class="acc" open>
+              <summary>사후관리 안내문 다시 보기</summary>
+              <div class="acc-body">
+                <div class="info-box">
+                  <ul>
+                    <li>시술 후 24시간 사우나·수영·과도한 운동을 피해 주세요.</li>
+                    <li>시술 부위를 긁거나 때수건을 사용하지 마세요.</li>
+                    <li>각질 제거는 1주일 후부터 해 주세요.</li>
+                    <li>생리 기간이나 피부가 예민한 날은 시술이 어려울 수 있습니다.</li>
+                  </ul>
+                </div>
+              </div>
+            </details>
+          </section>
+
+        </div><!-- /col -->
+
+        <div class="col">
+
+          <section class="card">
+            <h2>동의 항목</h2>
+            <p class="sub">내용을 확인하신 뒤 각 항목에 동의해 주세요. 필수 항목에 동의하지 않으면 시술이 어려울 수 있습니다.</p>
+            <button type="button" class="agree-all" id="btn-all">
+              <span class="dot">✓</span><span>전체 동의</span>
+            </button>
+
+            <div id="consent-list">
+              <div class="consent" data-key="privacy">
+                <label class="consent-head">
+                  <input type="checkbox" class="c-in" data-key="privacy" data-required="1">
+                  <span class="t">개인정보 수집·이용 동의 <span class="badge req">필수</span></span>
+                </label>
+                <p class="body">성명, 연락처, 생년월일(선택), 시술 부위 사진을 시술 상담·이력 관리·사후관리 안내·분쟁 대응 증빙 목적으로 수집합니다. 보관 기간은 시술일로부터 5년이며, 기간이 지나면 파기합니다. 동의를 거부할 수 있으나 이 경우 시술 진행이 어려울 수 있습니다.</p>
+              </div>
+
+              <div class="consent" data-key="health">
+                <label class="consent-head">
+                  <input type="checkbox" class="c-in" data-key="health" data-required="1">
+                  <span class="t">민감정보(건강정보) 처리 동의 <span class="badge req">필수</span></span>
+                </label>
+                <p class="body">알레르기, 병력, 복용 약물 등 건강 관련 정보를 시술 안전 확인과 사후관리 목적으로 수집·이용합니다. 이 정보는 시술을 위한 목적 외에는 사용하지 않습니다.</p>
+              </div>
+
+              <div class="consent" data-key="photo_store">
+                <label class="consent-head">
+                  <input type="checkbox" class="c-in" data-key="photo_store" data-required="1">
+                  <span class="t">시술 전·후 사진 촬영 및 보관 동의 <span class="badge req">필수</span></span>
+                </label>
+                <p class="body">시술 전·후 상태 기록, 사후관리, 분쟁 대비 증빙을 위해 시술 부위 사진을 촬영·보관합니다. 제3자에게 제공하지 않으며 홍보 목적으로는 별도 동의 없이 사용하지 않습니다. 사진 촬영·보관은 시술 기록의 필수 항목으로, 동의하지 않으면 시술 진행이 어려울 수 있습니다.</p>
+              </div>
+
+              <div class="consent" data-key="photo_promo">
+                <label class="consent-head">
+                  <input type="checkbox" class="c-in" data-key="photo_promo">
+                  <span class="t">사진 활용(홍보) 동의 <span class="badge opt">선택</span></span>
+                </label>
+                <p class="body">인스타그램·블로그 등 매장 홍보물에 사진을 활용하는 데 동의합니다. 얼굴이 드러나지 않는 형태로 사용하며, 언제든지 철회할 수 있습니다. 동의하지 않아도 시술에는 영향이 없습니다.</p>
+              </div>
+
+              <div class="consent" data-key="treatment">
+                <label class="consent-head">
+                  <input type="checkbox" class="c-in" data-key="treatment" data-required="1">
+                  <span class="t">시술 동의 및 주의사항 확인 <span class="badge req">필수</span></span>
+                </label>
+                <p class="body">금기사항에 해당하지 않음을 확인했고, 시술 후 주의사항과 결과에 개인차가 있을 수 있음을 안내받았습니다.</p>
+              </div>
+
+              <div class="consent" data-key="notice">
+                <label class="consent-head">
+                  <input type="checkbox" class="c-in" data-key="notice" data-required="1">
+                  <span class="t">시술 안내 확인 <span class="badge req">필수</span></span>
+                </label>
+                <p class="body">왁싱 후 일시적인 붉어짐·모공 자극이 생길 수 있음을 이해했습니다.</p>
+              </div>
+            </div>
+            <p class="err" id="e-consent">필수 동의 항목에 모두 동의해 주세요.</p>
+          </section>
+
+          <section class="card">
+            <h2>전자 서명</h2>
+            <p class="sub">아래 서명란에 손가락이나 펜으로 서명해 주세요.</p>
+            <div class="sig-wrap">
+              <canvas id="sig"></canvas>
+              <div class="sig-empty" id="sig-empty">여기에 서명해 주세요</div>
+            </div>
+            <div class="sig-bar">
+              <span class="small muted" id="sig-note">서명은 동의서에 그대로 저장됩니다.</span>
+              <button type="button" class="btn ghost" id="btn-clear">지우기</button>
+            </div>
+            <p class="err" id="e-sig">서명이 없습니다. 서명란에 서명해 주세요.</p>
+          </section>
+
+        </div><!-- /col -->
+      </div><!-- /cols -->
+
+      <div class="submit-bar">
+        <div class="submit-msg" id="submit-msg" hidden></div>
+        <button type="submit" class="btn wide" id="btn-submit">동의서 제출하기</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ================= 완료 화면 ================= -->
+  <section id="view-done" class="view" hidden>
+    <div class="done-wrap">
+      <div class="done-icon">✓</div>
+      <h2>동의서 작성이 완료되었습니다.</h2>
+      <p>패드를 원장님께 전달해 주세요 :)</p>
+      <button type="button" class="btn wide" id="btn-new">새 동의서 작성하기</button>
+    </div>
+  </section>
+
+  <!-- ================= 잠금 ================= -->
+  <section id="view-lock" class="view" hidden>
+    <header class="top">
+      <div>
+        <div class="shop">아야나뷰티 세종점</div>
+        <h1>원장님 보관함</h1>
+      </div>
+      <button type="button" class="btn ghost" id="btn-lock-back">작성 화면</button>
+    </header>
+    <section class="card lock-card">
+      <h2>비밀번호 확인</h2>
+      <p class="sub" style="text-align:center">보관함은 원장님만 열 수 있습니다. 4자리 비밀번호를 입력해 주세요.</p>
+      <div class="pin-dots" id="pin-dots" role="group" aria-label="비밀번호 4자리">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <p class="err" id="e-pin" role="alert">비밀번호가 올바르지 않습니다.</p>
+      <div class="keypad" id="keypad">
+        <button type="button" data-key="1" aria-label="1">1</button>
+        <button type="button" data-key="2" aria-label="2">2</button>
+        <button type="button" data-key="3" aria-label="3">3</button>
+        <button type="button" data-key="4" aria-label="4">4</button>
+        <button type="button" data-key="5" aria-label="5">5</button>
+        <button type="button" data-key="6" aria-label="6">6</button>
+        <button type="button" data-key="7" aria-label="7">7</button>
+        <button type="button" data-key="8" aria-label="8">8</button>
+        <button type="button" data-key="9" aria-label="9">9</button>
+        <button type="button" data-key="del" class="ghost-key" aria-label="한 자리 지우기">⌫</button>
+        <button type="button" data-key="0" aria-label="0">0</button>
+        <span class="blank" aria-hidden="true"></span>
+      </div>
+      <p class="lock-note">잠금은 작성 화면으로 돌아가면 다시 걸립니다.</p>
+    </section>
+  </section>
+
+  <!-- ================= 원장님 보관함 ================= -->
+  <section id="view-owner" class="view" hidden>
+    <header class="top">
+      <div>
+        <div class="shop">아야나뷰티 세종점</div>
+        <h1>원장님 보관함</h1>
+      </div>
+      <button type="button" class="btn ghost" id="btn-back-form">작성 화면</button>
+    </header>
+    <section class="card">
+      <div class="tools">
+        <input type="search" id="owner-query" placeholder="이름 또는 연락처 검색" autocomplete="off">
+        <button type="button" class="btn ghost" id="btn-csv">CSV</button>
+      </div>
+      <p class="small muted" id="owner-count"></p>
+      <div class="owner-list" id="owner-list"></div>
+      <p class="list-note" id="owner-msg" hidden></p>
+    </section>
+  </section>
+
+  <!-- ================= 동의서 상세 ================= -->
+  <section id="view-detail" class="view" hidden>
+    <header class="top">
+      <div>
+        <div class="shop">아야나뷰티 세종점</div>
+        <h1>동의서 상세</h1>
+      </div>
+      <button type="button" class="btn ghost" id="btn-back-owner">목록</button>
+    </header>
+    <div id="detail-body"></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(sel, root){ return (root||document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); };
+
+  var CONSENT_META = [
+    {key:"privacy", title:"개인정보 수집·이용 동의", required:true},
+    {key:"health", title:"민감정보(건강정보) 처리 동의", required:true},
+    {key:"photo_store", title:"시술 전·후 사진 촬영 및 보관 동의", required:true},
+    {key:"photo_promo", title:"사진 활용(홍보) 동의", required:false},
+    {key:"treatment", title:"시술 동의 및 주의사항 확인", required:true},
+    {key:"notice", title:"시술 안내 확인", required:true}
+  ];
+  var CHECK_META = [
+    {key:"wound", label:"시술 부위에 상처나 염증"},
+    {key:"laser", label:"최근 2주 내 레이저·필링"},
+    {key:"sensitive", label:"피부가 매우 예민함"},
+    {key:"pregnant", label:"임신 중"}
+  ];
+
+  function esc(s){
+    return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function todayStr(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function fmtWhen(iso){
+    if(!iso) return "";
+    return String(iso).slice(0,16).replace("T"," ");
+  }
+  /* ---------- 저장소 ----------
+     GitHub Pages에는 서버가 없어서, 작성된 동의서는 이 기기의 브라우저 저장소(localStorage)에 보관합니다.
+     서버 보관함과 똑같이 저장·목록·검색·상세·삭제가 동작합니다. */
+  var STORE_KEY = "ayana_waxing_consents_v1";
+  var REQUIRED_KEYS = ["privacy", "health", "photo_store", "treatment", "notice"];
+  var ALL_CONSENT_KEYS = ["privacy", "health", "photo_store", "photo_promo", "treatment", "notice"];
+  var ALL_CHECK_KEYS = ["wound", "laser", "sensitive", "pregnant"];
+
+  function storeRead(){
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch(_){ return []; }
+    if(!raw) return [];
+    var list;
+    try { list = JSON.parse(raw); } catch(_){ return []; }
+    return Object.prototype.toString.call(list) === "[object Array]" ? list : [];
+  }
+
+  function storeWrite(list){
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(list));
+    } catch(err){
+      throw new Error("저장 공간이 부족합니다. 원장님 보관함에서 CSV로 내려받은 뒤 오래된 동의서를 삭제해 주세요.");
+    }
+  }
+
+  function storeText(v, limit){
+    if(typeof v !== "string") return "";
+    return v.trim().slice(0, limit);
+  }
+
+  function storeDigits(v){
+    return String(v === null || v === undefined ? "" : v).replace(/\D/g, "");
+  }
+
+  function storeSummary(c){
+    return {
+      id: c.id,
+      created_at: c.created_at,
+      name: c.name,
+      phone: c.phone,
+      birth: c.birth || "",
+      treat_date: c.treat_date || "",
+      gender: c.gender || "",
+      areas: Object.prototype.toString.call(c.areas) === "[object Array]" ? c.areas : [],
+      checks: (c.checks && typeof c.checks === "object") ? c.checks : {},
+      consents: (c.consents && typeof c.consents === "object") ? c.consents : {}
+    };
+  }
+
+  function storeFind(id){
+    var list = storeRead();
+    for(var i = 0; i < list.length; i++){
+      if(String(list[i].id) === String(id)) return list[i];
+    }
+    return null;
+  }
+
+  function storeDelete(id){
+    var list = storeRead();
+    var next = list.filter(function(c){ return String(c.id) !== String(id); });
+    if(next.length === list.length) throw new Error("not_found");
+    storeWrite(next);
+  }
+
+  function storeNow(){
+    var d = new Date();
+    var p = function(n){ return String(n).length < 2 ? "0" + n : String(n); };
+    var off = -d.getTimezoneOffset();
+    var sign = off < 0 ? "-" : "+";
+    off = Math.abs(off);
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+      "T" + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) +
+      sign + p(Math.floor(off / 60)) + ":" + p(off % 60);
+  }
+
+  function api(path, opts){
+    opts = opts || {};
+    var method = String(opts.method || "GET").toUpperCase();
+    return new Promise(function(resolve, reject){
+      try {
+        if(path === "api/consents" && method === "GET"){
+          var sorted = storeRead().slice().sort(function(a, b){ return b.id - a.id; });
+          resolve({consents: sorted.map(storeSummary)});
+          return;
+        }
+
+        if(path === "api/consents" && method === "POST"){
+          var data = JSON.parse(opts.body || "{}");
+          var name = storeText(data.name, 40);
+          var phone = storeText(data.phone, 24);
+          var digits = storeDigits(phone);
+          var signature = typeof data.signature === "string" ? data.signature : "";
+
+          var areasIn = Object.prototype.toString.call(data.areas) === "[object Array]" ? data.areas.slice(0, 40) : [];
+          var areas = [];
+          areasIn.forEach(function(a){
+            a = storeText(a, 40);
+            if(a && areas.indexOf(a) === -1) areas.push(a);
+          });
+
+          var checksIn = (data.checks && typeof data.checks === "object") ? data.checks : {};
+          var checks = {};
+          ALL_CHECK_KEYS.forEach(function(k){ checks[k] = !!checksIn[k]; });
+
+          var consentsIn = (data.consents && typeof data.consents === "object") ? data.consents : {};
+          var consents = {};
+          ALL_CONSENT_KEYS.forEach(function(k){ consents[k] = !!consentsIn[k]; });
+
+          if(!name) throw new Error("성명을 입력해 주세요.");
+          if(digits.length < 9) throw new Error("연락처를 정확히 입력해 주세요.");
+          var missing = REQUIRED_KEYS.some(function(k){ return !consents[k]; });
+          if(missing) throw new Error("필수 동의 항목에 동의해 주세요.");
+          if(signature.indexOf("data:image/") !== 0) throw new Error("서명을 남겨 주세요.");
+
+          var list = storeRead();
+          var maxId = 0;
+          list.forEach(function(c){ if(c && Number(c.id) > maxId) maxId = Number(c.id); });
+          var record = {
+            id: maxId + 1,
+            created_at: storeNow(),
+            name: name,
+            phone: phone,
+            phone_digits: digits,
+            birth: storeText(data.birth, 12),
+            treat_date: storeText(data.treat_date, 12),
+            gender: (data.gender === "f" || data.gender === "m") ? data.gender : "",
+            areas: areas,
+            checks: checks,
+            consents: consents,
+            signature: signature
+          };
+          list.push(record);
+          storeWrite(list);
+          resolve({ok: true, id: record.id});
+          return;
+        }
+
+        var m = method === "GET" ? /^api\/consents\/(\d+)$/.exec(path) : null;
+        if(m){
+          var rec = storeFind(m[1]);
+          if(!rec) throw new Error("not_found");
+          var out = storeSummary(rec);
+          out.signature = rec.signature || "";
+          resolve({ok: true, consent: out});
+          return;
+        }
+
+        reject(new Error("not_found"));
+      } catch(err){
+        reject(err);
+      }
+    });
+  }
+
+  /* ---------- views ---------- */
+  var VIEWS = ["form","done","lock","owner","detail"];
+  var ownerUnlocked = false;
+  function show(view){
+    VIEWS.forEach(function(v){
+      var el = document.getElementById("view-" + v);
+      if(el) el.hidden = (v !== view);
+    });
+    window.scrollTo(0, 0);
+    if(view === "form"){
+      /* 고객 화면으로 돌아가면 보관함은 다시 잠근다 */
+      ownerUnlocked = false;
+      pinBuf = "";
+      pinDots();
+      pinError(false);
+      requestAnimationFrame(fitCanvas);
+    }
+  }
+
+  /* ---------- 시술 부위 / 가격 ---------- */
+  /* 네이버 스마트플레이스 시술메뉴 판매가 (2026. 12. 확인).
+     only:"m" 은 남성 전용 부위로, 여자를 선택하면 목록에서 숨긴다. */
+  var PRICE_TABLE = {
+    "브라질리언 왁싱": {f:55000, m:88000, sub:{f:"리터치 45,000원", m:"리터치 77,000원"}},
+    "비키니 왁싱":     {f:33000},
+    "팔하프":          {f:44000, m:55000},
+    "팔전체":          {f:66000, m:99000},
+    "겨드랑이":        {f:22000, m:33000},
+    "가슴":            {m:33000, only:"m"},
+    "항문":            {},
+    "엉덩이":          {m:33000},
+    "다리하프":        {f:55000, m:77000},
+    "다리전체":        {f:88000, m:144000},
+    "배전체":          {m:44000, only:"m"},
+    "배렛나루":        {m:33000},
+    "손등/손가락":     {f:15000, m:22000, sub:{f:"손·발 통합 메뉴", m:"손·발 통합 메뉴"}},
+    "발등/발가락":     {f:15000, m:22000, sub:{f:"손·발 통합 메뉴", m:"손·발 통합 메뉴"}},
+    "헤어라인":        {f:33000, m:44000},
+    "눈썹":            {f:33000, m:33000},
+    "볼":              {f:22000, m:33000},
+    "이마":            {f:22000, m:33000},
+    "인중":            {f:11000, m:33000},
+    "뒷목":            {f:44000, m:44000},
+    "구렛나룻":        {f:22000, m:25000},
+    "풀페이스 왁싱":   {f:99000}
+  };
+
+  var AREA_GROUPS = [
+    {title:"브라질리언 / 비키니", areas:["브라질리언 왁싱", "비키니 왁싱"]},
+    {title:"바디", areas:["팔하프", "팔전체", "겨드랑이", "가슴", "항문", "엉덩이",
+                        "다리하프", "다리전체", "배전체", "배렛나루", "손등/손가락", "발등/발가락"]},
+    {title:"페이스", areas:["헤어라인", "눈썹", "볼", "이마", "인중", "뒷목", "구렛나룻", "풀페이스 왁싱"]},
+    {title:"그외", hint:"직접 입력", areas:["그외"]}
+  ];
+
+  var groupBox = $("#area-groups");
+  var segBox = $("#gender-seg");
+  var gender = "";
+  var selected = [];
+
+  function money(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  function hasPrice(p){
+    if(gender === "f") return !!p.f;
+    if(gender === "m") return !!p.m;
+    return !!(p.f || p.m);
+  }
+
+  function priceText(p){
+    var f = p.f ? money(p.f) + "원" : "";
+    var m = p.m ? money(p.m) + "원" : "";
+    if(gender === "f") return f || p.note || "상담 후 안내";
+    if(gender === "m") return m || p.note || "상담 후 안내";
+    if(p.only === "m") return m ? "남 전용 " + m : "상담 후 안내";
+    if(p.only === "f") return f ? "여 전용 " + f : "상담 후 안내";
+    if(f && m) return "여 " + f + " / 남 " + m;
+    if(f) return "여 " + f + " / 남 상담 후 안내";
+    if(m) return "여 상담 후 안내 / 남 " + m;
+    return p.note || "상담 후 안내";
+  }
+
+  /* 성별에 따라 보이지 않는 부위(남성 전용 등) */
+  function hiddenForGender(name){
+    var p = PRICE_TABLE[name] || {};
+    if(!p.only || !gender) return false;
+    return p.only !== gender;
+  }
+
+  function subText(p){
+    if(!p.sub) return "";
+    if(gender === "f") return p.sub.f || "";
+    if(gender === "m") return p.sub.m || "";
+    if(p.sub.f === p.sub.m) return p.sub.f;
+    var parts = [];
+    if(p.sub.f) parts.push("여 " + p.sub.f);
+    if(p.sub.m) parts.push("남 " + p.sub.m);
+    return parts.join(" · ");
+  }
+
+  function renderAreas(){
+    groupBox.innerHTML = AREA_GROUPS.map(function(g){
+      var list = g.areas.filter(function(name){
+        return name === "그외" || !hiddenForGender(name);
+      });
+      if(!list.length) return "";
+      var chips = list.map(function(name){
+        var p = PRICE_TABLE[name] || {};
+        var on = selected.indexOf(name) !== -1;
+        var ptxt = (name === "그외") ? "" : priceText(p);
+        var stxt = (name === "그외") ? "" : subText(p);
+        return '<button type="button" class="achip" data-area="' + esc(name) + '" aria-pressed="' + on + '">' +
+          '<span class="an">' + esc(name) + '</span>' +
+          (ptxt ? '<span class="ap' + (hasPrice(p) ? '' : ' none') + '">' + esc(ptxt) + '</span>' : '') +
+          (stxt ? '<span class="as">' + esc(stxt) + '</span>' : '') +
+        '</button>';
+      }).join("");
+      return '<div class="agroup">' +
+        '<div class="agroup-h"><span class="gt">' + esc(g.title) + '</span>' +
+          (g.hint ? '<span class="gc">' + esc(g.hint) + '</span>' : '') + '</div>' +
+        '<div class="achips' + (list.length === 1 ? ' one' : '') + '">' + chips + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function syncEtc(){
+    var on = selected.indexOf("그외") !== -1;
+    var wrap = $("#etc-wrap");
+    wrap.hidden = !on;
+    if(on){
+      setTimeout(function(){ var el = $("#fld-area-etc"); if(el) el.focus(); }, 80);
+    } else {
+      $("#fld-area-etc").value = "";
+    }
+  }
+
+  groupBox.addEventListener("click", function(e){
+    var b = e.target.closest(".achip");
+    if(!b) return;
+    var key = b.getAttribute("data-area");
+    var i = selected.indexOf(key);
+    if(i === -1){ selected.push(key); } else { selected.splice(i, 1); }
+    b.setAttribute("aria-pressed", i === -1 ? "true" : "false");
+    if(key === "그외") syncEtc();
+  });
+
+  segBox.addEventListener("click", function(e){
+    var b = e.target.closest("button[data-gender]");
+    if(!b) return;
+    var g = b.getAttribute("data-gender");
+    gender = (gender === g) ? "" : g;
+    $$("button[data-gender]", segBox).forEach(function(x){
+      x.setAttribute("aria-pressed", x.getAttribute("data-gender") === gender ? "true" : "false");
+    });
+    /* 성별을 바꿔 화면에서 사라진 부위는 선택에서도 빼 준다 */
+    selected = selected.filter(function(name){ return !hiddenForGender(name); });
+    renderAreas();
+  });
+
+  function selectedAreas(){
+    var areas = selected.filter(function(a){ return a !== "그외"; });
+    if(selected.indexOf("그외") !== -1){
+      $("#fld-area-etc").value.split(/[,、]/).forEach(function(t){
+        t = t.trim();
+        if(t && areas.indexOf(t) === -1) areas.push(t);
+      });
+    }
+    return areas;
+  }
+
+  /* ---------- phone formatting ---------- */
+  $("#fld-phone").addEventListener("input", function(){
+    var el = this;
+    var d = el.value.replace(/\D/g, "").slice(0, 11);
+    var out = d;
+    if(d.length > 7){
+      out = d.length === 10 ? d.slice(0,3) + "-" + d.slice(3,6) + "-" + d.slice(6)
+                            : d.slice(0,3) + "-" + d.slice(3,7) + "-" + d.slice(7);
+    } else if(d.length > 3){
+      out = d.slice(0,3) + "-" + d.slice(3);
+    }
+    el.value = out;
+  });
+
+  /* ---------- consents ---------- */
+  var consentList = $("#consent-list");
+
+  function syncConsentUI(){
+    var boxes = $$(".c-in", consentList);
+    boxes.forEach(function(cb){
+      var wrap = cb.closest(".consent");
+      if(wrap) wrap.classList.toggle("on", cb.checked);
+    });
+    var allOn = boxes.length > 0 && boxes.every(function(cb){ return cb.checked; });
+    $("#btn-all").classList.toggle("on", allOn);
+    var reqOk = $$('.c-in[data-required="1"]', consentList).every(function(cb){ return cb.checked; });
+    if(reqOk) $("#e-consent").classList.remove("show");
+  }
+  consentList.addEventListener("change", syncConsentUI);
+
+  $("#btn-all").addEventListener("click", function(){
+    var boxes = $$(".c-in", consentList);
+    var allOn = boxes.every(function(cb){ return cb.checked; });
+    boxes.forEach(function(cb){ cb.checked = !allOn; });
+    syncConsentUI();
+  });
+
+  /* ---------- signature ---------- */
+  var canvas = $("#sig");
+  var ctx = canvas.getContext("2d");
+  var strokes = [];
+  var drawing = false;
+  var INK = "#1d1a18";
+
+  function fitCanvas(){
+    var rect = canvas.getBoundingClientRect();
+    if(rect.width < 20) return;
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+
+  function redraw(){
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.width / dpr, h = canvas.height / dpr;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    strokes.forEach(function(p){
+      if(p.length === 1){
+        ctx.beginPath();
+        ctx.arc(p[0].x, p[0].y, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(p[0].x, p[0].y);
+      for(var i = 1; i < p.length - 1; i++){
+        var mx = (p[i].x + p[i+1].x) / 2;
+        var my = (p[i].y + p[i+1].y) / 2;
+        ctx.quadraticCurveTo(p[i].x, p[i].y, mx, my);
+      }
+      ctx.lineTo(p[p.length-1].x, p[p.length-1].y);
+      ctx.stroke();
+    });
+    $("#sig-empty").hidden = strokes.length > 0;
+    if(strokes.length > 0) $("#e-sig").classList.remove("show");
+  }
+
+  function pointOf(e){
+    var r = canvas.getBoundingClientRect();
+    return {x: e.clientX - r.left, y: e.clientY - r.top};
+  }
+
+  canvas.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch(_){}
+    drawing = true;
+    strokes.push([pointOf(e)]);
+    redraw();
+  });
+  canvas.addEventListener("pointermove", function(e){
+    if(!drawing) return;
+    e.preventDefault();
+    var p = pointOf(e);
+    var cur = strokes[strokes.length - 1];
+    var last = cur[cur.length - 1];
+    if(Math.abs(p.x - last.x) + Math.abs(p.y - last.y) < 1) return;
+    cur.push(p);
+    redraw();
+  });
+  function endStroke(e){
+    if(!drawing) return;
+    drawing = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch(_){}
+  }
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+  canvas.addEventListener("pointerleave", function(e){ if(drawing) endStroke(e); });
+
+  $("#btn-clear").addEventListener("click", function(){
+    strokes = [];
+    redraw();
+  });
+
+  function signatureDataURL(){
+    if(!strokes.length) return "";
+    var dpr = window.devicePixelRatio || 1;
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    strokes.forEach(function(st){
+      st.forEach(function(p){
+        if(p.x < minX) minX = p.x;
+        if(p.x > maxX) maxX = p.x;
+        if(p.y < minY) minY = p.y;
+        if(p.y > maxY) maxY = p.y;
+      });
+    });
+    var pad = 10;
+    var vw = canvas.width / dpr, vh = canvas.height / dpr;
+    var x0 = Math.max(0, minX - pad);
+    var y0 = Math.max(0, minY - pad);
+    var x1 = Math.min(vw, maxX + pad);
+    var y1 = Math.min(vh, maxY + pad);
+    var cw = Math.max(60, x1 - x0);
+    var ch = Math.max(40, y1 - y0);
+
+    var out = document.createElement("canvas");
+    out.width = Math.round(cw * dpr);
+    out.height = Math.round(ch * dpr);
+    var t = out.getContext("2d");
+    t.fillStyle = "#ffffff";
+    t.fillRect(0, 0, out.width, out.height);
+    t.drawImage(
+      canvas,
+      Math.round(x0 * dpr), Math.round(y0 * dpr), Math.round(cw * dpr), Math.round(ch * dpr),
+      0, 0, out.width, out.height
+    );
+    return out.toDataURL("image/png");
+  }
+
+  window.addEventListener("resize", function(){
+    clearTimeout(window.__sigT);
+    window.__sigT = setTimeout(fitCanvas, 150);
+  });
+
+  /* ---------- validation & submit ---------- */
+  function setFieldError(fieldId, errId, bad){
+    var f = document.getElementById(fieldId);
+    var e = document.getElementById(errId);
+    if(f) f.classList.toggle("invalid", !!bad);
+    if(e) e.classList.toggle("show", !!bad);
+    var input = f ? f.querySelector("input") : null;
+    if(input) input.setAttribute("aria-invalid", bad ? "true" : "false");
+  }
+
+  function validate(){
+    var problems = [];
+    var name = $("#fld-name").value.trim();
+    var phone = $("#fld-phone").value.trim();
+    var digits = phone.replace(/\D/g, "");
+
+    var nameBad = !name;
+    setFieldError("f-name", "e-name", nameBad);
+    if(nameBad) problems.push({sel:"#fld-name", msg:"성명을 입력해 주세요."});
+
+    if(!digits){
+      $("#e-phone").textContent = "연락처를 입력해 주세요.";
+      setFieldError("f-phone", "e-phone", true);
+      problems.push({sel:"#fld-phone", msg:"연락처를 입력해 주세요."});
+    } else if(digits.length < 9){
+      $("#e-phone").textContent = "연락처를 정확히 입력해 주세요.";
+      setFieldError("f-phone", "e-phone", true);
+      problems.push({sel:"#fld-phone", msg:"연락처를 정확히 입력해 주세요."});
+    } else {
+      setFieldError("f-phone", "e-phone", false);
+    }
+
+    var reqMissing = $$('.c-in[data-required="1"]', consentList).some(function(cb){ return !cb.checked; });
+    $("#e-consent").classList.toggle("show", reqMissing);
+    if(reqMissing) problems.push({sel:"#consent-list", msg:"필수 동의 항목에 모두 동의해 주세요."});
+
+    var sigBad = strokes.length === 0;
+    $("#e-sig").classList.toggle("show", sigBad);
+    if(sigBad) problems.push({sel:"#sig", msg:"서명란에 서명해 주세요."});
+
+    return problems;
+  }
+
+  function showProblems(problems){
+    var box = $("#submit-msg");
+    if(!problems.length){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = "<strong>확인이 필요해요</strong><ul>" +
+      problems.map(function(p){ return "<li>" + esc(p.msg) + "</li>"; }).join("") + "</ul>";
+  }
+
+  var submitting = false;
+  $("#consent-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(submitting) return;
+
+    var problems = validate();
+    showProblems(problems);
+    if(problems.length){
+      var target = document.querySelector(problems[0].sel);
+      if(target) target.scrollIntoView({behavior:"smooth", block:"center"});
+      if(navigator.vibrate) { try{ navigator.vibrate(30); }catch(_){} }
+      return;
+    }
+
+    var checks = {};
+    $$(".chk").forEach(function(cb){ checks[cb.getAttribute("data-check")] = cb.checked; });
+    var consents = {};
+    $$(".c-in", consentList).forEach(function(cb){ consents[cb.getAttribute("data-key")] = cb.checked; });
+
+    var payload = {
+      name: $("#fld-name").value.trim(),
+      phone: $("#fld-phone").value.trim(),
+      birth: $("#fld-birth").value,
+      treat_date: $("#fld-date").value || todayStr(),
+      gender: gender,
+      areas: selectedAreas(),
+      checks: checks,
+      consents: consents,
+      signature: signatureDataURL()
+    };
+
+    var btn = $("#btn-submit");
+    submitting = true;
+    btn.disabled = true;
+    btn.textContent = "저장 중…";
+
+    api("api/consents", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    }).then(function(){
+      resetForm();
+      show("done");
+    }).catch(function(err){
+      var msg = (err && typeof err.message === "string" && err.message.indexOf("저장 공간") === 0)
+        ? err.message
+        : "동의서를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      showProblems([{msg: msg}]);
+      $("#submit-msg").scrollIntoView({behavior:"smooth", block:"center"});
+    }).then(function(){
+      submitting = false;
+      btn.disabled = false;
+      btn.textContent = "동의서 제출하기";
+    });
+  });
+
+  function resetForm(){
+    $("#consent-form").reset();
+    $("#fld-date").value = todayStr();
+    selected = [];
+    gender = "";
+    $$("button[data-gender]", segBox).forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+    renderAreas();
+    $("#etc-wrap").hidden = true;
+    $("#fld-area-etc").value = "";
+    strokes = [];
+    fitCanvas();
+    redraw();
+    ["e-name", "e-phone", "e-consent", "e-sig"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.classList.remove("show");
+    });
+    ["f-name", "f-phone"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.classList.remove("invalid");
+    });
+    $("#submit-msg").hidden = true;
+    syncConsentUI();
+    requestAnimationFrame(fitCanvas);
+  }
+
+  $("#btn-new").addEventListener("click", function(){
+    show("form");
+  });
+
+  /* ---------- 원장님 보관함 잠금 ---------- */
+  var OWNER_PIN = "6677";
+  var pinBuf = "";
+
+  function pinDots(){
+    $$("#pin-dots .pin-dot").forEach(function(d, i){
+      d.classList.toggle("on", i < pinBuf.length);
+    });
+  }
+
+  function pinError(on){
+    var el = $("#e-pin");
+    if(el) el.classList.toggle("show", !!on);
+  }
+
+  function lockReset(){
+    pinBuf = "";
+    pinDots();
+    pinError(false);
+  }
+
+  function openLock(){
+    lockReset();
+    show("lock");
+  }
+
+  function pinPush(d){
+    if(pinBuf.length >= 4) return;
+    pinError(false);
+    pinBuf += d;
+    pinDots();
+    if(pinBuf.length === 4) checkPin();
+  }
+
+  function pinDelete(){
+    if(!pinBuf.length) return;
+    pinBuf = pinBuf.slice(0, -1);
+    pinDots();
+    pinError(false);
+  }
+
+  function checkPin(){
+    if(pinBuf === OWNER_PIN){
+      ownerUnlocked = true;
+      pinBuf = "";
+      pinDots();
+      show("owner");
+      $("#owner-query").value = "";
+      loadOwner();
+      return;
+    }
+    pinError(true);
+    if(navigator.vibrate){ try{ navigator.vibrate(40); }catch(_){} }
+    pinBuf = "";
+    pinDots();
+  }
+
+  $("#keypad").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-key]");
+    if(!b) return;
+    var k = b.getAttribute("data-key");
+    if(k === "del"){ pinDelete(); }
+    else if(k){ pinPush(k); }
+  });
+
+  $("#btn-lock-back").addEventListener("click", function(){ show("form"); });
+
+  document.addEventListener("keydown", function(e){
+    var lock = $("#view-lock");
+    if(!lock || lock.hidden) return;
+    if(/^[0-9]$/.test(e.key)){
+      e.preventDefault();
+      pinPush(e.key);
+    } else if(e.key === "Backspace"){
+      e.preventDefault();
+      pinDelete();
+    }
+  });
+
+  /* ---------- owner ---------- */
+  var ownerState = {items: [], loaded: false};
+
+  $("#btn-owner").addEventListener("click", function(){
+    if(!ownerUnlocked){ openLock(); return; }
+    show("owner");
+    $("#owner-query").value = "";
+    loadOwner();
+  });
+  $("#btn-back-form").addEventListener("click", function(){ show("form"); });
+
+  function loadOwner(){
+    var box = $("#owner-list");
+    $("#owner-msg").hidden = true;
+    box.innerHTML = '<div class="empty">불러오는 중…</div>';
+    $("#owner-count").textContent = "";
+    api("api/consents").then(function(d){
+      ownerState.items = d.consents || [];
+      ownerState.loaded = true;
+      renderOwner();
+    }).catch(function(){
+      ownerState.items = [];
+      box.innerHTML = '<div class="empty">목록을 불러오지 못했습니다.<br>잠시 후 다시 시도해 주세요.</div>';
+    });
+  }
+
+  function renderOwner(){
+    var q = $("#owner-query").value.trim().toLowerCase();
+    var qd = q.replace(/\D/g, "");
+    var items = ownerState.items.filter(function(c){
+      if(!q) return true;
+      var nameHit = String(c.name || "").toLowerCase().indexOf(q) !== -1;
+      var phoneHit = qd && String(c.phone || "").replace(/\D/g, "").indexOf(qd) !== -1;
+      return nameHit || phoneHit;
+    });
+
+    $("#owner-count").textContent = "총 " + items.length + "건" + (q ? " (전체 " + ownerState.items.length + "건)" : "");
+    var box = $("#owner-list");
+    if(!items.length){
+      box.innerHTML = '<div class="empty">' + (ownerState.items.length ? "검색 결과가 없습니다." : "아직 제출된 동의서가 없습니다.") + "</div>";
+      return;
+    }
+    box.innerHTML = items.map(function(c){
+      var areaTxt = (c.areas && c.areas.length) ? esc(c.areas.slice(0, 2).join(" · ")) + (c.areas.length > 2 ? " 외 " + (c.areas.length - 2) : "") : "부위 미기재";
+      var gTxt = genderLabel(c.gender);
+      return '<button type="button" class="row" data-id="' + c.id + '">' +
+        '<span>' +
+          '<span class="nm">' + esc(c.name) + '<span class="pill">' + areaTxt + "</span></span>" +
+          '<span class="meta">' + (gTxt ? esc(gTxt) + " · " : "") + esc(c.phone) + " · 시술일 " + esc(c.treat_date || "-") + "</span>" +
+        "</span>" +
+        '<span class="when">' + esc(fmtWhen(c.created_at)) + "</span>" +
+      "</button>";
+    }).join("");
+  }
+
+  $("#owner-query").addEventListener("input", renderOwner);
+
+  $("#owner-list").addEventListener("click", function(e){
+    var row = e.target.closest(".row");
+    if(!row) return;
+    openDetail(row.getAttribute("data-id"));
+  });
+
+  $("#btn-csv").addEventListener("click", function(){
+    if(!ownerState.items.length){
+      $("#owner-msg").hidden = false;
+      $("#owner-msg").textContent = "내려받을 동의서가 없습니다.";
+      return;
+    }
+    downloadCSV(ownerState.items);
+  });
+
+  function genderLabel(g){
+    return g === "f" ? "여자" : (g === "m" ? "남자" : "");
+  }
+
+  function csvCell(v){
+    return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
+  }
+
+  function downloadCSV(items){
+    var head = ["접수일시","시술일","성명","연락처","생년월일","성별","시술부위","불편사항",
+                "개인정보","민감정보","사진촬영·보관","사진홍보","시술동의","시술안내","서명"];
+    var lines = [head.map(csvCell).join(",")];
+    var yn = function(v){ return v ? "동의" : "미동의"; };
+    items.forEach(function(c){
+      var checks = (c.checks || {});
+      var ck = CHECK_META.filter(function(m){ return checks[m.key]; }).map(function(m){ return m.label; }).join(" / ");
+      var cs = c.consents || {};
+      lines.push([
+        fmtWhen(c.created_at),
+        c.treat_date || "",
+        c.name || "",
+        c.phone || "",
+        c.birth || "",
+        genderLabel(c.gender),
+        (c.areas || []).join(" / "),
+        ck || "없음",
+        yn(cs.privacy),
+        yn(cs.health),
+        yn(cs.photo_store),
+        yn(cs.photo_promo),
+        yn(cs.treatment),
+        yn(cs.notice),
+        "서명 있음"
+      ].map(csvCell).join(","));
+    });
+
+    var blob = new Blob(["\ufeff" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "아야나뷰티_동의서_" + todayStr().replace(/-/g, "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+
+  /* ---------- detail ---------- */
+  var detailId = null;
+
+  function openDetail(id){
+    detailId = id;
+    show("detail");
+    var body = $("#detail-body");
+    body.innerHTML = '<div class="card"><div class="empty">불러오는 중…</div></div>';
+    api("api/consents/" + id).then(function(d){
+      if(!d || !d.consent) throw new Error("empty");
+      renderDetail(d.consent);
+    }).catch(function(){
+      body.innerHTML = '<div class="card"><div class="empty">동의서를 불러오지 못했습니다.<br>목록으로 돌아가 다시 시도해 주세요.</div></div>';
+    });
+  }
+
+  function renderDetail(c){
+    var checks = c.checks || {};
+    var cs = c.consents || {};
+    var checkTxt = CHECK_META.filter(function(m){ return checks[m.key]; })
+      .map(function(m){ return m.label; }).join(", ");
+
+    var consentRows = CONSENT_META.map(function(m){
+      var badge = m.required ? '<span class="badge req">필수</span>' : '<span class="badge opt">선택</span>';
+      var val = cs[m.key] ? '<span class="ok">동의</span>' : '<span class="no">미동의</span>';
+      return '<div class="kv"><span>' + esc(m.title) + " " + badge + '</span><span>' + val + "</span></div>";
+    }).join("");
+
+    var areas = (c.areas || []).length ? c.areas.join(" · ") : "미기재";
+
+    $("#detail-body").innerHTML =
+      '<section class="card">' +
+        '<h2>' + esc(c.name) + " 님의 동의서</h2>" +
+        '<p class="sub">접수 ' + esc(fmtWhen(c.created_at)) + "</p>" +
+        '<div class="kv"><span>성명</span><span>' + esc(c.name) + "</span></div>" +
+        '<div class="kv"><span>연락처</span><span>' + esc(c.phone) + "</span></div>" +
+        '<div class="kv"><span>생년월일</span><span>' + esc(c.birth || "미기재") + "</span></div>" +
+        '<div class="kv"><span>시술일</span><span>' + esc(c.treat_date || "미기재") + "</span></div>" +
+        '<div class="kv"><span>성별</span><span>' + esc(genderLabel(c.gender) || "미기재") + "</span></div>" +
+        '<div class="kv"><span>시술 부위</span><span>' + esc(areas) + "</span></div>" +
+        '<div class="kv"><span>체크 항목</span><span>' + esc(checkTxt || "해당 없음") + "</span></div>" +
+      "</section>" +
+      '<section class="card">' +
+        "<h2>동의 내역</h2>" +
+        '<p class="sub">필수 5개 · 선택 1개</p>' +
+        consentRows +
+      "</section>" +
+      '<section class="card">' +
+        "<h2>서명</h2>" +
+        '<div class="sig-img">' +
+          (c.signature ? '<img src="' + esc(c.signature) + '" alt="고객 서명">' : '<p class="small muted" style="margin:0">서명 이미지가 없습니다.</p>') +
+        "</div>" +
+        '<div class="danger-zone">' +
+          '<button type="button" class="btn danger" id="btn-del">이 동의서 삭제</button>' +
+          '<div class="confirm" id="del-confirm" hidden>' +
+            "<span>정말 삭제할까요? 되돌릴 수 없습니다.</span>" +
+            '<button type="button" class="btn solid-danger" id="btn-del-yes">삭제</button>' +
+            '<button type="button" class="btn ghost" id="btn-del-no">취소</button>' +
+          "</div>" +
+        "</div>" +
+      "</section>";
+  }
+
+  $("#btn-back-owner").addEventListener("click", function(){
+    show("owner");
+    loadOwner();
+  });
+
+  $("#detail-body").addEventListener("click", function(e){
+    if(e.target.closest("#btn-del")){
+      $("#del-confirm").hidden = false;
+      return;
+    }
+    if(e.target.closest("#btn-del-no")){
+      $("#del-confirm").hidden = true;
+      return;
+    }
+    if(e.target.closest("#btn-del-yes")){
+      var btn = $("#btn-del-yes");
+      btn.disabled = true;
+      btn.textContent = "삭제 중…";
+      new Promise(function(resolve){ storeDelete(detailId); resolve(); }).then(function(){
+        show("owner");
+        loadOwner();
+      }).catch(function(){
+        btn.disabled = false;
+        btn.textContent = "삭제";
+        var cf = $("#del-confirm");
+        if(cf) cf.innerHTML = '<span class="no">삭제하지 못했습니다. 다시 시도해 주세요.</span>';
+      });
+    }
+  });
+
+  /* ---------- init ---------- */
+  $("#fld-date").value = todayStr();
+  renderAreas();
+  syncConsentUI();
+  requestAnimationFrame(fitCanvas);
+  setTimeout(fitCanvas, 120);
+})();
+</script>
+</body>
+</html>
