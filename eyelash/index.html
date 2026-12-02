@@ -1531,15 +1531,15 @@
         d.address || "",
         csvPicked(d.survey, SURVEY_ITEMS),
         d.memory_period || "",
-        d.style || "",
+        d.style || c.style || "",
         (d.curls || []).join(" / "),
-        d.thickness || "",
+        d.thickness || c.thickness || "",
         (d.prev_styles || []).join(" / "),
-        d.underlash || "",
+        d.underlash || c.underlash || "",
         d.underlash_style || "",
         csvPicked(d.pre_checks, PRE_ITEMS),
         d.notice_agree ? "동의" : "미동의",
-        d.signer_name || "",
+        d.signer_name || c.signer_name || "",
         "서명 있음"
       ].map(csvCell).join(","));
     });
@@ -1549,7 +1549,8 @@
   $("#btn-csv").addEventListener("click", function(){
     var msg = $("#owner-msg");
     try {
-      var items = ownerState.items || [];
+      /* 목록 요약이 아니라 저장된 원본을 읽어, 서버 CSV와 같은 모든 항목을 채운다. */
+      var items = storeRead().slice().sort(function(a, b){ return b.id - a.id; });
       var csv = buildCsv(items);
       if(!items.length){
         msg.hidden = false;
