@@ -141,6 +141,9 @@
     border-radius:12px;background:var(--field);cursor:pointer;margin-bottom:8px;line-height:1.45;font-size:14.5px;
   }
   .cbox:last-child{margin-bottom:0}
+  .preg-box{margin:10px 0 0;padding:13px;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft)}
+  .preg-box[hidden]{display:none}
+  .preg-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
   input[type=checkbox]{
     appearance:none;-webkit-appearance:none;flex:0 0 auto;width:22px;height:22px;margin:0;
     border:1.5px solid var(--line);border-radius:6px;background:var(--card);position:relative;cursor:pointer;
@@ -350,7 +353,20 @@
             <label class="cbox"><input type="checkbox" class="chk" data-check="wound"><span>시술 부위에 상처나 염증이 있습니다</span></label>
             <label class="cbox"><input type="checkbox" class="chk" data-check="laser"><span>레이저·필링을 최근 2주 내 받았습니다</span></label>
             <label class="cbox"><input type="checkbox" class="chk" data-check="sensitive"><span>피부가 매우 예민합니다</span></label>
-            <label class="cbox"><input type="checkbox" class="chk" data-check="pregnant"><span>임신 중입니다</span></label>
+            <label class="cbox"><input type="checkbox" class="chk" data-check="pregnant" id="chk-pregnant"><span>임신 중입니다</span></label>
+            <div class="preg-box" id="preg-fields" hidden>
+              <p class="preg-hint">임신 중이시면 시술 전 확인을 위해 아래 내용을 적어 주세요.</p>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="fl" for="fld-preg-weeks">임신 주차</label>
+                  <input type="number" id="fld-preg-weeks" name="preg_weeks" inputmode="numeric" min="1" max="42" step="1" placeholder="예) 20">
+                </div>
+                <div class="field">
+                  <label class="fl" for="fld-preg-due">출산 예정일</label>
+                  <input type="date" id="fld-preg-due" name="preg_due">
+                </div>
+              </div>
+            </div>
           </section>
 
           <section class="card">
@@ -374,6 +390,8 @@
               <div class="acc-body">
                 <div class="info-box">
                   <ul>
+                    <li>당일은 물샤워를 권장하며, 바디워시 사용은 다음날부터 해주세요.</li>
+                    <li>촉촉한 보습 관리와 주 2회 스크럽 사용이 인그로운 헤어 예방에 좋습니다.</li>
                     <li>시술 후 24시간 사우나·수영·과도한 운동을 피해 주세요.</li>
                     <li>시술 부위를 긁거나 때수건을 사용하지 마세요.</li>
                     <li>각질 제거는 1주일 후부터 해 주세요.</li>
@@ -630,6 +648,8 @@
       treat_date: c.treat_date || "",
       gender: c.gender || "",
       areas: Object.prototype.toString.call(c.areas) === "[object Array]" ? c.areas : [],
+      preg_weeks: c.preg_weeks || "",
+      preg_due: c.preg_due || "",
       checks: (c.checks && typeof c.checks === "object") ? c.checks : {},
       consents: (c.consents && typeof c.consents === "object") ? c.consents : {}
     };
@@ -694,6 +714,9 @@
           var consents = {};
           ALL_CONSENT_KEYS.forEach(function(k){ consents[k] = !!consentsIn[k]; });
 
+          var pregWeeks = checks.pregnant ? storeText(data.preg_weeks, 16) : "";
+          var pregDue = checks.pregnant ? storeText(data.preg_due, 12) : "";
+
           if(!name) throw new Error("성명을 입력해 주세요.");
           if(digits.length < 9) throw new Error("연락처를 정확히 입력해 주세요.");
           var missing = REQUIRED_KEYS.some(function(k){ return !consents[k]; });
@@ -713,6 +736,8 @@
             treat_date: storeText(data.treat_date, 12),
             gender: (data.gender === "f" || data.gender === "m") ? data.gender : "",
             areas: areas,
+            preg_weeks: pregWeeks,
+            preg_due: pregDue,
             checks: checks,
             consents: consents,
             signature: signature
@@ -769,12 +794,11 @@
     "팔전체":          {f:66000, m:99000},
     "겨드랑이":        {f:22000, m:33000},
     "가슴":            {m:33000, only:"m"},
-    "항문":            {},
-    "엉덩이":          {m:33000},
+    "엉덩이":          {m:33000, only:"m"},
     "다리하프":        {f:55000, m:77000},
     "다리전체":        {f:88000, m:144000},
     "배전체":          {m:44000, only:"m"},
-    "배렛나루":        {m:33000},
+    "배렛나루":        {f:22000, m:33000},
     "손등/손가락":     {f:15000, m:22000, sub:{f:"손·발 통합 메뉴", m:"손·발 통합 메뉴"}},
     "발등/발가락":     {f:15000, m:22000, sub:{f:"손·발 통합 메뉴", m:"손·발 통합 메뉴"}},
     "헤어라인":        {f:33000, m:44000},
@@ -789,7 +813,7 @@
 
   var AREA_GROUPS = [
     {title:"브라질리언 / 비키니", areas:["브라질리언 왁싱", "비키니 왁싱"]},
-    {title:"바디", areas:["팔하프", "팔전체", "겨드랑이", "가슴", "항문", "엉덩이",
+    {title:"바디", areas:["팔하프", "팔전체", "겨드랑이", "가슴", "엉덩이",
                         "다리하프", "다리전체", "배전체", "배렛나루", "손등/손가락", "발등/발가락"]},
     {title:"페이스", areas:["헤어라인", "눈썹", "볼", "이마", "인중", "뒷목", "구렛나룻", "풀페이스 왁싱"]},
     {title:"그외", hint:"직접 입력", areas:["그외"]}
@@ -945,6 +969,21 @@
     boxes.forEach(function(cb){ cb.checked = !allOn; });
     syncConsentUI();
   });
+
+  /* ---------- 임신 주차 / 출산 예정일 ---------- */
+  var pregChk = $("#chk-pregnant");
+  var pregBox = $("#preg-fields");
+
+  function syncPreg(){
+    var on = !!(pregChk && pregChk.checked);
+    if(pregBox) pregBox.hidden = !on;
+    if(!on){
+      var w = $("#fld-preg-weeks"), d = $("#fld-preg-due");
+      if(w) w.value = "";
+      if(d) d.value = "";
+    }
+  }
+  if(pregChk) pregChk.addEventListener("change", function(){ syncPreg(); });
 
   /* ---------- signature ---------- */
   var canvas = $("#sig");
@@ -1147,6 +1186,8 @@
       gender: gender,
       areas: selectedAreas(),
       checks: checks,
+      preg_weeks: checks.pregnant ? String($("#fld-preg-weeks").value || "").trim() : "",
+      preg_due: checks.pregnant ? ($("#fld-preg-due").value || "") : "",
       consents: consents,
       signature: signatureDataURL()
     };
@@ -1185,6 +1226,7 @@
     renderAreas();
     $("#etc-wrap").hidden = true;
     $("#fld-area-etc").value = "";
+    syncPreg();
     strokes = [];
     fitCanvas();
     redraw();
@@ -1360,12 +1402,19 @@
     return g === "f" ? "여자" : (g === "m" ? "남자" : "");
   }
 
+  function pregWeekText(v){
+    var t = String(v === null || v === undefined ? "" : v).trim();
+    if(!t) return "";
+    return t.replace(/\s*주\s*차?$/, "") + "주차";
+  }
+
   function csvCell(v){
     return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
   }
 
   function downloadCSV(items){
     var head = ["접수일시","시술일","성명","연락처","생년월일","성별","시술부위","불편사항",
+                "임신 주차","출산 예정일",
                 "개인정보","민감정보","사진촬영·보관","사진홍보","시술동의","시술안내","서명"];
     var lines = [head.map(csvCell).join(",")];
     var yn = function(v){ return v ? "동의" : "미동의"; };
@@ -1382,6 +1431,8 @@
         genderLabel(c.gender),
         (c.areas || []).join(" / "),
         ck || "없음",
+        c.preg_weeks ? pregWeekText(c.preg_weeks) : "",
+        c.preg_due || "",
         yn(cs.privacy),
         yn(cs.health),
         yn(cs.photo_store),
@@ -1433,6 +1484,13 @@
 
     var areas = (c.areas || []).length ? c.areas.join(" · ") : "미기재";
 
+    var pregRows = "";
+    if(checks.pregnant || c.preg_weeks || c.preg_due){
+      pregRows =
+        '<div class="kv"><span>임신 주차</span><span>' + esc(c.preg_weeks ? pregWeekText(c.preg_weeks) : "미기재") + "</span></div>" +
+        '<div class="kv"><span>출산 예정일</span><span>' + esc(c.preg_due || "미기재") + "</span></div>";
+    }
+
     $("#detail-body").innerHTML =
       '<section class="card">' +
         '<h2>' + esc(c.name) + " 님의 동의서</h2>" +
@@ -1444,6 +1502,7 @@
         '<div class="kv"><span>성별</span><span>' + esc(genderLabel(c.gender) || "미기재") + "</span></div>" +
         '<div class="kv"><span>시술 부위</span><span>' + esc(areas) + "</span></div>" +
         '<div class="kv"><span>체크 항목</span><span>' + esc(checkTxt || "해당 없음") + "</span></div>" +
+        pregRows +
       "</section>" +
       '<section class="card">' +
         "<h2>동의 내역</h2>" +
@@ -1500,6 +1559,7 @@
   $("#fld-date").value = todayStr();
   renderAreas();
   syncConsentUI();
+  syncPreg();
   requestAnimationFrame(fitCanvas);
   setTimeout(fitCanvas, 120);
 })();
