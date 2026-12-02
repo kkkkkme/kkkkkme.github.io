@@ -116,6 +116,22 @@
     margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--accent);font-weight:600;
     background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:8px 11px;
   }
+  .thick-hint[hidden]{display:none}
+  .lash-hint{
+    margin:0 0 8px;font-size:12.5px;line-height:1.5;color:var(--muted);
+    background:var(--field);border:1px dashed var(--line);border-radius:10px;padding:9px 12px;
+  }
+  .lash-hint[hidden]{display:none}
+  .curl-group{margin:0 0 11px}
+  .curl-group:last-child{margin-bottom:0}
+  .curl-badge{
+    display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;
+    color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);
+    border-radius:6px;padding:2px 8px;margin-bottom:7px;
+  }
+  .curl-badge.special{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+  .chip.line-chip{font-weight:600;padding:9px 16px}
+  .chip.len-chip{min-width:58px;font-weight:600}
 
   /* pick rows */
   .pick{
@@ -443,28 +459,32 @@
             <h2>원하는 스타일</h2>
             <p class="sub">가장 원하시는 스타일 하나를 골라 주세요. 상담에서 함께 조정할 수 있어요.</p>
 
-            <div class="curl-note">JC / C / CC / D / DD / LB / LC / LJ컬 있어요</div>
-            <div class="chips" id="curl-chips" style="margin-bottom:16px">
-              <button type="button" class="chip curl" data-group="curl" data-value="JC" aria-pressed="false">JC</button>
-              <button type="button" class="chip curl" data-group="curl" data-value="C" aria-pressed="false">C</button>
-              <button type="button" class="chip curl" data-group="curl" data-value="CC" aria-pressed="false">CC</button>
-              <button type="button" class="chip curl" data-group="curl" data-value="D" aria-pressed="false">D</button>
-              <button type="button" class="chip curl" data-group="curl" data-value="DD" aria-pressed="false">DD</button>
-              <button type="button" class="chip curl" data-group="curl" data-value="LB" aria-pressed="false">LB</button>
-              <button type="button" class="chip curl" data-group="curl" data-value="LC" aria-pressed="false">LC</button>
-              <button type="button" class="chip curl" data-group="curl" data-value="LJ" aria-pressed="false">LJ</button>
+            <div class="field" style="margin-bottom:16px">
+              <span class="fl">모종 (라인) <span class="opt">하나 선택</span></span>
+              <div class="chips" id="line-chips">
+                <button type="button" class="chip line-chip" data-group="line" data-value="일반(블랙)" aria-pressed="false">일반(블랙)</button>
+                <button type="button" class="chip line-chip" data-group="line" data-value="다크브라운" aria-pressed="false">다크브라운</button>
+                <button type="button" class="chip line-chip" data-group="line" data-value="애니메" aria-pressed="false">애니메</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:16px">
+              <span class="fl">컬 <span class="opt">하나 선택</span></span>
+              <p class="lash-hint" id="curl-empty">모종을 먼저 고르면 사용 가능한 컬이 표시돼요.</p>
+              <div id="curl-groups"></div>
             </div>
 
             <div class="thick">
               <span class="fl">속눈썹 두께 <span class="opt">선택</span></span>
-              <div class="chips" id="thickness-chips">
-                <button type="button" class="chip thick-chip" data-group="thickness" data-value="0.1" aria-pressed="false">0.1</button>
-                <button type="button" class="chip thick-chip" data-group="thickness" data-value="0.12" aria-pressed="false">0.12</button>
-                <button type="button" class="chip thick-chip" data-group="thickness" data-value="0.15" aria-pressed="false">0.15<span class="tag">대중적</span></button>
-                <button type="button" class="chip thick-chip" data-group="thickness" data-value="0.2" aria-pressed="false">0.2</button>
-                <button type="button" class="chip thick-chip" data-group="thickness" data-value="0.25" aria-pressed="false">0.25</button>
-              </div>
-              <p class="thick-hint">0.1이 제일 자연스럽고, 0.15가 대중적인 두께예요</p>
+              <p class="lash-hint" id="thick-empty">컬을 고르면 사용 가능한 두께가 표시돼요.</p>
+              <div class="chips" id="thickness-chips"></div>
+              <p class="thick-hint" id="thick-hint">0.10이 제일 자연스럽고, 0.15가 대중적인 두께예요</p>
+            </div>
+
+            <div class="field" style="margin-bottom:16px">
+              <span class="fl">길이 (mm) <span class="opt">눈 앞·중간·꼬리 모두 선택 가능</span></span>
+              <p class="lash-hint" id="len-empty">컬을 고르면 사용 가능한 길이가 표시돼요.</p>
+              <div class="chips" id="length-chips"></div>
             </div>
 
             <button type="button" class="pick" data-group="style" data-value="내추럴 연장 (한 쪽당 50모) 100모 · 리터치X" aria-pressed="false">
@@ -723,8 +743,11 @@
   var STYLE_KEYS = ["내추럴 연장 (한 쪽당 50모) 100모 · 리터치X", "베이직 연장 (한 쪽당 70모) 140모", "볼륨 연장 (한 쪽당 90모) 180모", "마스카라 연장", "펌 포인트 연장 · 리터치 X", "애니메 연장"];
   var PREV_KEYS = ["일반연장", "디자인연장 (마스카라 / 펌 포인트 / 애니메 등)", "볼륨연장 (2D / 3D / 풀 애니메 등)"];
   var UNDER_KEYS = ["자연스럽게 (한 쪽당 10모)", "풍성하고 티나게 (한 쪽당 20모)"];
-  var CURL_KEYS = ["JC", "C", "CC", "D", "DD", "LB", "LC", "LJ"];
-  var THICKNESS_KEYS = ["0.1", "0.12", "0.15", "0.2", "0.25"];
+  var LASH_TYPE_KEYS = ["일반(블랙)", "다크브라운", "애니메"];
+  var CURL_KEYS = ["J", "JC", "C", "CC", "D", "DD", "LJ", "LB", "LC"];
+  var THICKNESS_KEYS = ["0.10", "0.12", "0.15", "0.20", "0.25", "단일 두께"];
+  var THICKNESS_LEGACY = {"0.1": "0.10", "0.2": "0.20"};
+  var LENGTH_KEYS = ["8mm", "9mm", "10mm", "11mm", "12mm", "13mm", "14mm", "15mm"];
 
   function storeRead(){
     var raw = null;
@@ -781,7 +804,10 @@
       phone: c.phone,
       birth: c.birth || "",
       style: c.style || "",
+      lash_type: c.lash_type || "",
+      curls: (c.data && c.data.curls) || [],
       thickness: c.thickness || "",
+      lengths: c.lengths || "",
       underlash: c.underlash || "",
       signer_name: c.signer_name || ""
     };
@@ -835,7 +861,10 @@
           var survey = storeFlags(body.survey, SURVEY_KEYS);
           var pre_checks = storeFlags(body.pre_checks, PRE_KEYS);
           var visit_paths = storeOrdered(storeList(body.visit_paths, 8, 12), VISIT_KEYS);
-          var curls = storeOrdered(storeList(body.curls, 8, 4), CURL_KEYS);
+          var lash_type = storeText(body.lash_type, 20);
+          if(LASH_TYPE_KEYS.indexOf(lash_type) === -1) lash_type = "";
+          var curls = storeOrdered(storeList(body.curls, 9, 4), CURL_KEYS);
+          var lengths = storeOrdered(storeList(body.lengths, 8, 4), LENGTH_KEYS);
           var prev_styles = storeOrdered(storeList(body.prev_styles, 8, 60), PREV_KEYS);
 
           var style = storeText(body.style, 60);
@@ -843,7 +872,9 @@
           var thickness = body.thickness;
           if(typeof thickness === "number") thickness = String(thickness);
           thickness = storeText(thickness, 8);
+          if(THICKNESS_LEGACY[thickness]) thickness = THICKNESS_LEGACY[thickness];
           if(THICKNESS_KEYS.indexOf(thickness) === -1) thickness = "";
+          if(lash_type === "애니메") thickness = "단일 두께";
           var underlash = storeText(body.underlash, 4);
           if(underlash !== "유" && underlash !== "무") underlash = "";
           var underlash_style = storeText(body.underlash_style, 40);
@@ -862,8 +893,10 @@
             survey: survey,
             memory_period: storeText(body.memory_period, 30),
             style: style,
+            lash_type: lash_type,
             curls: curls,
             thickness: thickness,
+            lengths: lengths,
             prev_styles: prev_styles,
             underlash: underlash,
             underlash_style: underlash_style,
@@ -883,7 +916,9 @@
             phone_digits: digits,
             birth: storeText(body.birth, 12),
             style: style,
+            lash_type: lash_type,
             thickness: thickness,
+            lengths: lengths.join(" / "),
             underlash: underlash,
             signer_name: data.signer_name,
             data: data,
@@ -936,6 +971,49 @@
     if(view === "form") requestAnimationFrame(fitCanvas);
   }
 
+  /* ---------- 속눈썹 모종·컬·두께·길이 분류 ---------- */
+  var LASH_SPEC = {
+    "일반(블랙)": {
+      groups: [
+        ["일반컬", {
+          "JC": {thickness: ["0.10", "0.12", "0.15", "0.20"], lengths: [8, 9, 10, 11, 12, 13]},
+          "C":  {thickness: ["0.10", "0.12", "0.15", "0.20", "0.25"], lengths: [8, 9, 10, 11, 12, 13]}
+        }],
+        ["특수컬", {
+          "CC": {thickness: ["0.10", "0.12", "0.15", "0.20", "0.25"], lengths: [9, 10, 11, 12, 13, 14]},
+          "D":  {thickness: ["0.10", "0.12", "0.15", "0.20", "0.25"], lengths: [9, 10, 11, 12, 13, 14, 15]},
+          "DD": {thickness: ["0.10", "0.15", "0.20"], lengths: [10, 11, 12, 13, 14, 15]},
+          "LC": {thickness: ["0.15", "0.20"], lengths: [9, 10, 11, 12, 13]}
+        }]
+      ]
+    },
+    "다크브라운": {
+      groups: [
+        ["", {
+          "JC": {thickness: ["0.15", "0.20"], lengths: [8, 9, 10, 11, 12, 13, 14]},
+          "C":  {thickness: ["0.15", "0.20"], lengths: [8, 9, 10, 11, 12, 13, 14]},
+          "CC": {thickness: ["0.15"], lengths: [8, 9, 10, 11, 12, 13, 14]},
+          "D":  {thickness: ["0.15"], lengths: [8, 9, 10, 11, 12, 13, 14]}
+        }]
+      ]
+    },
+    "애니메": {
+      singleThickness: true,
+      groups: [
+        ["", {
+          "J":  {thickness: ["단일 두께"], lengths: [8, 9, 10, 11, 12, 13]},
+          "C":  {thickness: ["단일 두께"], lengths: [8, 9, 10, 11, 12, 13]},
+          "CC": {thickness: ["단일 두께"], lengths: [8, 9, 10, 11, 12, 13, 14]},
+          "D":  {thickness: ["단일 두께"], lengths: [9, 10, 11, 12, 13, 14]},
+          "LJ": {thickness: ["단일 두께"], lengths: [8, 9, 10, 11, 12, 13, 14]},
+          "LB": {thickness: ["단일 두께"], lengths: [9, 10, 11, 12, 13, 14]},
+          "LC": {thickness: ["단일 두께"], lengths: [9, 10, 11, 12, 13, 14]}
+        }]
+      ]
+    }
+  };
+  var THICK_TAGS = {"0.10": "가장 자연스러움", "0.15": "대중적"};
+
   /* ---------- 선택 그룹 (단일/복수) ---------- */
   function groupButtons(group){
     return $$('.pick[data-group="' + group + '"], .chip[data-group="' + group + '"]');
@@ -949,9 +1027,102 @@
     groupButtons(group).forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
   }
 
+  /* ---------- 모종 → 컬 → 두께·길이 연동 ---------- */
+  function lashSpecOf(line){ return LASH_SPEC[line] || null; }
+
+  function lashCurlKeys(line){
+    var spec = lashSpecOf(line);
+    if(!spec) return [];
+    var keys = [];
+    spec.groups.forEach(function(g){
+      Object.keys(g[1]).forEach(function(k){ keys.push(k); });
+    });
+    return keys;
+  }
+
+  function lashCurlSpec(line, curl){
+    var spec = lashSpecOf(line);
+    if(!spec || !curl) return null;
+    var found = null;
+    spec.groups.forEach(function(g){ if(g[1][curl]) found = g[1][curl]; });
+    return found;
+  }
+
+  function lashChipHtml(group, value, label, pressed, extraClass, mode){
+    return '<button type="button" class="chip ' + (extraClass || "") + '" data-group="' + group + '"' +
+      (mode ? ' data-mode="' + mode + '"' : "") +
+      ' data-value="' + esc(value) + '" aria-pressed="' + (pressed ? "true" : "false") + '">' +
+      esc(label) + "</button>";
+  }
+
+  function applyLashRules(){
+    var line = pickedValues("line")[0] || "";
+    var prevCurl = pickedValues("curl")[0] || "";
+    var prevThick = pickedValues("thickness")[0] || "";
+    var prevLens = pickedValues("length");
+
+    var curlBox = $("#curl-groups");
+    var thickBox = $("#thickness-chips");
+    var lenBox = $("#length-chips");
+    var spec = lashSpecOf(line);
+    var curl = (spec && lashCurlKeys(line).indexOf(prevCurl) !== -1) ? prevCurl : "";
+    var cs = lashCurlSpec(line, curl);
+
+    /* 컬 — 일반(블랙)은 일반컬/특수컬로 나누어 배지 표시 */
+    if(!spec){
+      curlBox.innerHTML = "";
+      $("#curl-empty").hidden = false;
+    } else {
+      $("#curl-empty").hidden = true;
+      curlBox.innerHTML = spec.groups.map(function(g){
+        var label = g[0];
+        var chips = Object.keys(g[1]).map(function(k){
+          return lashChipHtml("curl", k, k, k === curl, "curl");
+        }).join("");
+        var badge = label
+          ? '<span class="curl-badge' + (label === "특수컬" ? " special" : "") + '">' + esc(label) + "</span>"
+          : "";
+        return '<div class="curl-group">' + badge + '<div class="chips">' + chips + "</div></div>";
+      }).join("");
+    }
+
+    /* 두께 — 애니메는 전용 단일 두께 고정 */
+    if(spec && spec.singleThickness){
+      thickBox.innerHTML = '<button type="button" class="chip thick-chip" data-group="thickness" data-static="1" data-value="단일 두께" aria-pressed="true">애니메 전용 단일 두께</button>';
+      $("#thick-empty").hidden = true;
+      $("#thick-hint").hidden = true;
+    } else if(!cs){
+      thickBox.innerHTML = "";
+      $("#thick-empty").hidden = false;
+      $("#thick-hint").hidden = false;
+    } else {
+      var thick = cs.thickness.indexOf(prevThick) !== -1 ? prevThick : "";
+      thickBox.innerHTML = cs.thickness.map(function(t){
+        var tag = THICK_TAGS[t] ? '<span class="tag">' + esc(THICK_TAGS[t]) + "</span>" : "";
+        return '<button type="button" class="chip thick-chip" data-group="thickness" data-value="' + esc(t) +
+          '" aria-pressed="' + (t === thick ? "true" : "false") + '">' + esc(t) + tag + "</button>";
+      }).join("");
+      $("#thick-empty").hidden = true;
+      $("#thick-hint").hidden = false;
+    }
+
+    /* 길이 — 눈 앞/중간/꼬리 복수 선택 */
+    if(!cs){
+      lenBox.innerHTML = "";
+      $("#len-empty").hidden = false;
+    } else {
+      lenBox.innerHTML = cs.lengths.map(function(mm){
+        var value = mm + "mm";
+        return lashChipHtml("length", value, value, prevLens.indexOf(value) !== -1, "len-chip", "multi");
+      }).join("");
+      $("#len-empty").hidden = true;
+    }
+  }
+
   document.addEventListener("click", function(e){
     var btn = e.target.closest('.pick[data-group], .chip[data-group]');
     if(!btn) return;
+    if(btn.hasAttribute("data-static")) return;
     var group = btn.getAttribute("data-group");
     var single = btn.getAttribute("data-mode") !== "multi";
     var on = btn.getAttribute("aria-pressed") === "true";
@@ -961,6 +1132,7 @@
     } else {
       btn.setAttribute("aria-pressed", on ? "false" : "true");
     }
+    if(group === "line" || group === "curl") applyLashRules();
     syncConditionals();
   });
 
@@ -1257,8 +1429,10 @@
       survey: survey,
       memory_period: $("#fld-memory").value.trim(),
       style: pickedValues("style")[0] || "",
+      lash_type: pickedValues("line")[0] || "",
       curls: pickedValues("curl"),
       thickness: pickedValues("thickness")[0] || "",
+      lengths: pickedValues("length"),
       prev_styles: pickedValues("prev"),
       underlash: underValue,
       underlash_style: underValue === "유" ? underStyle : "",
@@ -1293,9 +1467,12 @@
   function resetForm(){
     $("#consult-form").reset();
     clearGroup("style");
+    clearGroup("line");
     clearGroup("curl");
     clearGroup("thickness");
+    clearGroup("length");
     clearGroup("prev");
+    applyLashRules();
     clearGroup("under-style");
     clearGroup("visit");
     underValue = "";
@@ -1478,7 +1655,10 @@
     box.innerHTML = items.map(function(c){
       var bits = [];
       if(c.style) bits.push(c.style.split(" (")[0]);
+      if(c.lash_type) bits.push(c.lash_type);
+      if(c.curls && c.curls.length) bits.push(c.curls.join("/"));
       if(c.thickness) bits.push("두께 " + c.thickness);
+      if(c.lengths) bits.push("길이 " + c.lengths);
       if(c.underlash) bits.push("언더 " + c.underlash);
       var meta = esc(c.phone || "-") + (bits.length ? " · " + esc(bits.join(" · ")) : "");
       return '<button type="button" class="row" data-id="' + c.id + '">' +
@@ -1501,8 +1681,8 @@
 
   var CSV_HEAD = [
     "접수일시", "성함", "연락처", "생년월일", "방문경로", "검색어", "소개자", "주소",
-    "사전설문조사", "평소 유지기간", "원하는 스타일", "컬", "두께", "기존에 하던 스타일",
-    "언더래쉬", "언더래쉬 옵션", "시술 전 체크사항", "안내사항 동의", "서명자 성함", "서명"
+    "사전설문조사", "평소 유지기간", "원하는 스타일", "모종", "컬", "두께", "길이",
+    "기존에 하던 스타일", "언더래쉬", "언더래쉬 옵션", "시술 전 체크사항", "안내사항 동의", "서명자 성함", "서명"
   ];
 
   function csvCell(v){
@@ -1532,8 +1712,10 @@
         csvPicked(d.survey, SURVEY_ITEMS),
         d.memory_period || "",
         d.style || c.style || "",
+        d.lash_type || c.lash_type || "",
         (d.curls || []).join(" / "),
         d.thickness || c.thickness || "",
+        (d.lengths || []).join(" / ") || c.lengths || "",
         (d.prev_styles || []).join(" / "),
         d.underlash || c.underlash || "",
         d.underlash_style || "",
@@ -1631,6 +1813,7 @@
       visit += " (소개자: " + d.visit_referrer + ")";
     }
     var curls = (d.curls || []).join(" · ");
+    var lengths = c.lengths || (d.lengths || []).join(" / ");
     var prev = (d.prev_styles || []).join("<br>") || "미기재";
     var under = d.underlash || "미기재";
     if(d.underlash === "유" && d.underlash_style) under += " · " + d.underlash_style;
@@ -1654,8 +1837,10 @@
       '<section class="card">' +
         "<h2>스타일</h2>" +
         '<div class="kv col"><span>원하는 스타일</span><span>' + esc(d.style || "미기재") + "</span></div>" +
+        '<div class="kv"><span>모종</span><span>' + esc(c.lash_type || d.lash_type || "미기재") + "</span></div>" +
         '<div class="kv"><span>컬</span><span>' + esc(curls || "미기재") + "</span></div>" +
         '<div class="kv"><span>두께</span><span>' + esc(c.thickness || d.thickness || "미기재") + "</span></div>" +
+        '<div class="kv"><span>길이</span><span>' + esc(lengths || "미기재") + "</span></div>" +
         '<div class="kv col"><span>기존에 하던 스타일</span><span>' + esc(prev).replace(/&lt;br&gt;/g, "<br>") + "</span></div>" +
         '<div class="kv col"><span>언더래쉬</span><span>' + esc(under) + "</span></div>" +
       "</section>" +
@@ -1720,6 +1905,7 @@
   });
 
   /* ---------- init ---------- */
+  applyLashRules();
   syncConditionals();
   syncSurvey();
   requestAnimationFrame(fitCanvas);
