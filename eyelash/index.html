@@ -308,45 +308,6 @@
   .confirm{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px;font-size:13.5px;color:var(--err)}
   .confirm[hidden]{display:none}
   .list-note{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.6}
-
-  /* owner lock */
-  .lock-wrap{max-width:400px;margin:0 auto;padding:18px 2px 24px}
-  .lock-card{
-    background:var(--card);border:1px solid var(--line);border-radius:20px;
-    padding:26px 20px 22px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.035);
-  }
-  .lock-icon{
-    width:60px;height:60px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
-    display:flex;align-items:center;justify-content:center;font-size:27px;margin:0 auto 14px;
-  }
-  .lock-card h2{font-size:18px;margin:0 0 6px}
-  .lock-card .sub{margin:0 0 18px}
-  .pin-dots{display:flex;justify-content:center;gap:14px;margin:0 0 4px}
-  .pin-dot{
-    width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);background:var(--field);
-    transition:background .12s,border-color .12s,transform .12s;
-  }
-  .pin-dot.on{background:var(--accent);border-color:var(--accent);transform:scale(1.08)}
-  .pin-dots.bad .pin-dot{background:var(--err);border-color:var(--err);transform:none}
-  .pin-err{min-height:21px;margin:8px 0 16px;font-size:13px;font-weight:600;color:var(--err)}
-  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:290px;margin:0 auto}
-  .key{
-    appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--field);
-    color:var(--ink);font:inherit;font-size:22px;font-weight:600;border-radius:14px;
-    min-height:56px;cursor:pointer;touch-action:manipulation;
-  }
-  .key:active{background:var(--accent-soft);border-color:var(--accent)}
-  .key.blank{visibility:hidden;cursor:default;pointer-events:none}
-  .key.del{font-size:19px;color:var(--muted)}
-  @keyframes pinShake{
-    0%,100%{transform:translateX(0)}
-    20%{transform:translateX(-7px)}
-    40%{transform:translateX(7px)}
-    60%{transform:translateX(-5px)}
-    80%{transform:translateX(5px)}
-  }
-  .lock-card.shake{animation:pinShake .34s ease}
-  @media (prefers-reduced-motion:reduce){ .lock-card.shake{animation:none} }
 </style>
 </head>
 <body>
@@ -654,43 +615,6 @@
     </div>
   </section>
 
-  <!-- ================= 보관함 비밀번호 ================= -->
-  <section id="view-lock" class="view" hidden>
-    <header class="owner-head">
-      <div>
-        <div class="shop">아야나뷰티 세종점</div>
-        <h1>원장님 보관함</h1>
-      </div>
-      <button type="button" class="btn ghost" id="btn-lock-back">고객 화면으로</button>
-    </header>
-
-    <div class="lock-wrap">
-      <div class="lock-card" id="lock-card">
-        <div class="lock-icon" aria-hidden="true">🔒</div>
-        <h2>원장님 전용</h2>
-        <p class="sub">보관함을 열려면 비밀번호 4자리를 입력해 주세요.</p>
-        <div class="pin-dots" id="pin-dots" aria-label="비밀번호 0자리 입력됨">
-          <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
-        </div>
-        <p class="pin-err" id="e-pin" role="alert" aria-live="polite"></p>
-        <div class="keypad" id="keypad">
-          <button type="button" class="key" data-key="1">1</button>
-          <button type="button" class="key" data-key="2">2</button>
-          <button type="button" class="key" data-key="3">3</button>
-          <button type="button" class="key" data-key="4">4</button>
-          <button type="button" class="key" data-key="5">5</button>
-          <button type="button" class="key" data-key="6">6</button>
-          <button type="button" class="key" data-key="7">7</button>
-          <button type="button" class="key" data-key="8">8</button>
-          <button type="button" class="key" data-key="9">9</button>
-          <span class="key blank" aria-hidden="true"></span>
-          <button type="button" class="key" data-key="0">0</button>
-          <button type="button" class="key del" data-key="del" aria-label="한 자리 지우기">⌫</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= 원장님 보관함 ================= -->
   <section id="view-owner" class="view" hidden>
     <header class="owner-head">
@@ -969,10 +893,9 @@
   if(init.doc) $("#doc-title").textContent = init.doc;
 
   /* ---------- views ---------- */
-  var VIEWS = ["form","done","lock","owner","detail"];
+  var VIEWS = ["form","done","owner","detail"];
   var currentView = "form";
   function show(view){
-    if(view === "form" || view === "done") relockOwner();
     currentView = view;
     VIEWS.forEach(function(v){
       var el = document.getElementById("view-" + v);
@@ -1520,113 +1443,14 @@
     setTimeout(fitCanvas, 60);
   });
 
-  /* ---------- 보관함 비밀번호 잠금 ---------- */
-  var OWNER_PIN = "6677";
-  var pinInput = "";
-  var pinBusy = false;
-  var ownerUnlocked = false;
-
-  function paintPin(){
-    $$("#pin-dots .pin-dot").forEach(function(d, i){
-      d.classList.toggle("on", i < pinInput.length);
-    });
-    var dots = $("#pin-dots");
-    if(dots) dots.setAttribute("aria-label", "비밀번호 " + pinInput.length + "자리 입력됨");
-  }
-
-  function resetPin(msg){
-    pinInput = "";
-    pinBusy = false;
-    paintPin();
-    var card = $("#lock-card");
-    var dots = $("#pin-dots");
-    var errEl = $("#e-pin");
-    if(card) card.classList.remove("shake");
-    if(dots) dots.classList.remove("bad");
-    if(errEl) errEl.textContent = msg || "";
-  }
-
-  /* 고객 화면으로 돌아가면 보관함 잠금을 다시 건다 */
-  function relockOwner(){
-    ownerUnlocked = false;
-    resetPin("");
-  }
-
-  function openLock(){
-    ownerUnlocked = false;
-    resetPin("");
-    show("lock");
-  }
-
-  function checkPin(){
-    if(pinInput === OWNER_PIN){
-      pinBusy = true;
-      ownerUnlocked = true;
-      resetPin("");
-      show("owner");
-      $("#owner-query").value = "";
-      $("#owner-msg").hidden = true;
-      loadOwner();
-      return;
-    }
-    pinBusy = true;
-    $("#pin-dots").classList.add("bad");
-    $("#e-pin").textContent = "비밀번호가 올바르지 않습니다.";
-    var card = $("#lock-card");
-    card.classList.remove("shake");
-    void card.offsetWidth;
-    card.classList.add("shake");
-    if(navigator.vibrate){ try { navigator.vibrate(40); } catch(_){} }
-    setTimeout(function(){
-      pinInput = "";
-      paintPin();
-      $("#pin-dots").classList.remove("bad");
-      pinBusy = false;
-    }, 430);
-  }
-
-  function pressPinKey(k){
-    if(pinBusy) return;
-    if(k === "del"){
-      pinInput = pinInput.slice(0, -1);
-      $("#e-pin").textContent = "";
-      $("#pin-dots").classList.remove("bad");
-      paintPin();
-      return;
-    }
-    if(!/^[0-9]$/.test(k)) return;
-    if(pinInput.length >= 4) return;
-    if(pinInput.length === 0){
-      $("#e-pin").textContent = "";
-      $("#pin-dots").classList.remove("bad");
-    }
-    pinInput += k;
-    paintPin();
-    if(pinInput.length === 4) checkPin();
-  }
-
-  $("#keypad").addEventListener("click", function(e){
-    var b = e.target.closest("button[data-key]");
-    if(!b) return;
-    pressPinKey(b.getAttribute("data-key"));
-  });
-
-  document.addEventListener("keydown", function(e){
-    if(currentView !== "lock") return;
-    if(/^[0-9]$/.test(e.key)){ pressPinKey(e.key); e.preventDefault(); }
-    else if(e.key === "Backspace"){ pressPinKey("del"); e.preventDefault(); }
-  });
-
-  $("#btn-lock-back").addEventListener("click", function(){
-    show("form");
-    setTimeout(fitCanvas, 60);
-  });
-
   /* ---------- 원장님 보관함 ---------- */
   var ownerState = {items: []};
 
   $("#btn-owner").addEventListener("click", function(){
-    openLock();
+    show("owner");
+    $("#owner-query").value = "";
+    $("#owner-msg").hidden = true;
+    loadOwner();
   });
   $("#btn-back-form").addEventListener("click", function(){
     show("form");
