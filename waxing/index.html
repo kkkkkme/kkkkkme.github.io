@@ -144,6 +144,14 @@
   .preg-box{margin:10px 0 0;padding:13px;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft)}
   .preg-box[hidden]{display:none}
   .preg-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
+  /* 왁싱 시술 경험 */
+  .exp-box{margin:0 0 2px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+  .exp-q{margin:0 0 9px;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .exp-box .seg{max-width:420px}
+  .exp-box .seg button{font-size:14px}
+  .exp-sub{margin-top:13px;padding-top:13px;border-top:1px dashed var(--line)}
+  .exp-sub[hidden]{display:none}
+  .exp-lead{margin-top:14px}
   input[type=checkbox]{
     appearance:none;-webkit-appearance:none;flex:0 0 auto;width:22px;height:22px;margin:0;
     border:1.5px solid var(--line);border-radius:6px;background:var(--card);position:relative;cursor:pointer;
@@ -329,7 +337,21 @@
 
           <section class="card">
             <h2>체크 항목</h2>
-            <p class="sub">해당되는 항목이 있으면 체크해 주세요. 원장님이 상담에서 다시 확인합니다.</p>
+            <div class="exp-box">
+              <p class="exp-q">왁싱 시술, 처음이신가요?</p>
+              <div class="seg" id="exp-seg" role="group" aria-label="왁싱 시술 경험">
+                <button type="button" data-exp="first" aria-pressed="false">처음이에요</button>
+                <button type="button" data-exp="before" aria-pressed="false">받아본 적 있어요</button>
+              </div>
+              <div class="exp-sub" id="exp-recent" hidden>
+                <p class="exp-q">최근 2달 이내에 받으셨나요?</p>
+                <div class="seg" id="recent-seg" role="group" aria-label="최근 2달 이내 왁싱 시술 여부">
+                  <button type="button" data-recent="within2m" aria-pressed="false">2달 이내 받았어요</button>
+                  <button type="button" data-recent="over2m" aria-pressed="false">2달 지났어요</button>
+                </div>
+              </div>
+            </div>
+            <p class="sub exp-lead">해당되는 항목이 있으면 체크해 주세요. 원장님이 상담에서 다시 확인합니다.</p>
             <label class="cbox"><input type="checkbox" class="chk" data-check="wound"><span>시술 부위에 상처나 염증이 있습니다</span></label>
             <label class="cbox"><input type="checkbox" class="chk" data-check="laser"><span>레이저·필링을 최근 2주 내 받았습니다</span></label>
             <label class="cbox"><input type="checkbox" class="chk" data-check="sensitive"><span>피부가 매우 예민합니다</span></label>
@@ -596,6 +618,8 @@
       areas: Object.prototype.toString.call(c.areas) === "[object Array]" ? c.areas : [],
       preg_weeks: c.preg_weeks || "",
       preg_due: c.preg_due || "",
+      wax_exp: c.wax_exp || "",
+      wax_recent: c.wax_recent || "",
       checks: (c.checks && typeof c.checks === "object") ? c.checks : {},
       consents: (c.consents && typeof c.consents === "object") ? c.consents : {}
     };
@@ -662,6 +686,9 @@
 
           var pregWeeks = checks.pregnant ? storeText(data.preg_weeks, 16) : "";
           var pregDue = checks.pregnant ? storeText(data.preg_due, 12) : "";
+          var waxExp = (data.wax_exp === "first" || data.wax_exp === "before") ? data.wax_exp : "";
+          var waxRecent = (waxExp === "before" && (data.wax_recent === "within2m" || data.wax_recent === "over2m"))
+            ? data.wax_recent : "";
 
           if(!name) throw new Error("성명을 입력해 주세요.");
           if(digits.length < 9) throw new Error("연락처를 정확히 입력해 주세요.");
@@ -684,6 +711,8 @@
             areas: areas,
             preg_weeks: pregWeeks,
             preg_due: pregDue,
+            wax_exp: waxExp,
+            wax_recent: waxRecent,
             checks: checks,
             consents: consents,
             signature: signature
@@ -916,6 +945,44 @@
     syncConsentUI();
   });
 
+  /* ---------- 왁싱 시술 경험 ---------- */
+  var expSeg = $("#exp-seg");
+  var recentSeg = $("#recent-seg");
+  var recentBox = $("#exp-recent");
+  var waxExp = "";
+  var waxRecent = "";
+
+  function paintWax(){
+    $$("button[data-exp]", expSeg).forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-exp") === waxExp ? "true" : "false");
+    });
+    var hasRecent = (waxExp === "before");
+    if(!hasRecent) waxRecent = "";
+    if(recentBox) recentBox.hidden = !hasRecent;
+    $$("button[data-recent]", recentSeg).forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-recent") === waxRecent ? "true" : "false");
+    });
+  }
+
+  if(expSeg){
+    expSeg.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-exp]");
+      if(!b) return;
+      var v = b.getAttribute("data-exp");
+      waxExp = (waxExp === v) ? "" : v;
+      paintWax();
+    });
+  }
+  if(recentSeg){
+    recentSeg.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-recent]");
+      if(!b) return;
+      var v = b.getAttribute("data-recent");
+      waxRecent = (waxRecent === v) ? "" : v;
+      paintWax();
+    });
+  }
+
   /* ---------- 임신 주차 / 출산 예정일 ---------- */
   var pregChk = $("#chk-pregnant");
   var pregBox = $("#preg-fields");
@@ -1134,6 +1201,8 @@
       checks: checks,
       preg_weeks: checks.pregnant ? String($("#fld-preg-weeks").value || "").trim() : "",
       preg_due: checks.pregnant ? ($("#fld-preg-due").value || "") : "",
+      wax_exp: waxExp,
+      wax_recent: waxRecent,
       consents: consents,
       signature: signatureDataURL()
     };
@@ -1173,6 +1242,9 @@
     $("#etc-wrap").hidden = true;
     $("#fld-area-etc").value = "";
     syncPreg();
+    waxExp = "";
+    waxRecent = "";
+    paintWax();
     strokes = [];
     fitCanvas();
     redraw();
@@ -1274,12 +1346,21 @@
     return t.replace(/\s*주\s*차?$/, "") + "주차";
   }
 
+  function waxExpLabel(v){
+    return v === "first" ? "처음" : (v === "before" ? "받아본 적 있음" : "");
+  }
+
+  function waxRecentLabel(v){
+    return v === "within2m" ? "2달 이내 받음" : (v === "over2m" ? "2달 지남" : "");
+  }
+
   function csvCell(v){
     return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
   }
 
   function downloadCSV(items){
-    var head = ["접수일시","시술일","성명","연락처","생년월일","성별","시술부위","불편사항",
+    var head = ["접수일시","시술일","성명","연락처","생년월일","성별","시술부위",
+                "왁싱 경험","최근 2달 이내 왁싱","불편사항",
                 "임신 주차","출산 예정일",
                 "개인정보","민감정보","사진촬영·보관","사진홍보","시술동의","시술안내","서명"];
     var lines = [head.map(csvCell).join(",")];
@@ -1296,6 +1377,8 @@
         c.birth || "",
         genderLabel(c.gender),
         (c.areas || []).join(" / "),
+        waxExpLabel(c.wax_exp),
+        c.wax_exp === "before" ? (waxRecentLabel(c.wax_recent) || "미선택") : "",
         ck || "없음",
         c.preg_weeks ? pregWeekText(c.preg_weeks) : "",
         c.preg_due || "",
@@ -1367,6 +1450,10 @@
         '<div class="kv"><span>시술일</span><span>' + esc(c.treat_date || "미기재") + "</span></div>" +
         '<div class="kv"><span>성별</span><span>' + esc(genderLabel(c.gender) || "미기재") + "</span></div>" +
         '<div class="kv"><span>시술 부위</span><span>' + esc(areas) + "</span></div>" +
+        '<div class="kv"><span>왁싱 시술 경험</span><span>' + esc(waxExpLabel(c.wax_exp) || "미기재") + "</span></div>" +
+        (c.wax_exp === "before"
+          ? '<div class="kv"><span>최근 2달 이내 왁싱</span><span>' + esc(waxRecentLabel(c.wax_recent) || "미기재") + "</span></div>"
+          : "") +
         '<div class="kv"><span>체크 항목</span><span>' + esc(checkTxt || "해당 없음") + "</span></div>" +
         pregRows +
       "</section>" +
@@ -1426,6 +1513,7 @@
   renderAreas();
   syncConsentUI();
   syncPreg();
+  paintWax();
   requestAnimationFrame(fitCanvas);
   setTimeout(fitCanvas, 120);
 })();
