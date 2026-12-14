@@ -315,9 +315,10 @@
                 <input type="tel" id="fld-phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="off">
                 <p class="err" id="e-phone">연락처를 정확히 입력해 주세요.</p>
               </div>
-              <div class="field">
-                <label class="fl" for="fld-birth">생년월일 <span class="opt">선택</span></label>
+              <div class="field" id="f-birth">
+                <label class="fl" for="fld-birth">생년월일 <span class="req">*</span></label>
                 <input type="date" id="fld-birth" name="birth">
+                <p class="err" id="e-birth">생년월일을 입력해 주세요.</p>
               </div>
               <div class="field">
                 <label class="fl" for="fld-date">시술일</label>
@@ -426,7 +427,7 @@
                   <input type="checkbox" class="c-in" data-key="privacy" data-required="1">
                   <span class="t">개인정보 수집·이용 동의 <span class="badge req">필수</span></span>
                 </label>
-                <p class="body">성명, 연락처, 생년월일(선택), 시술 부위 사진을 시술 상담·이력 관리·사후관리 안내·분쟁 대응 증빙 목적으로 수집합니다. 보관 기간은 시술일로부터 5년이며, 기간이 지나면 파기합니다. 동의를 거부할 수 있으나 이 경우 시술 진행이 어려울 수 있습니다.</p>
+                <p class="body">성명, 연락처, 생년월일, 시술 부위 사진을 시술 상담·이력 관리·사후관리 안내·분쟁 대응 증빙 목적으로 수집합니다. 보관 기간은 시술일로부터 5년이며, 기간이 지나면 파기합니다. 동의를 거부할 수 있으나 이 경우 시술 진행이 어려울 수 있습니다.</p>
               </div>
 
               <div class="consent" data-key="health">
@@ -695,8 +696,10 @@
           var waxRecent = (waxExp === "before" && (data.wax_recent === "within2m" || data.wax_recent === "over2m"))
             ? data.wax_recent : "";
 
+          var birth = storeText(data.birth, 12);
           if(!name) throw new Error("성명을 입력해 주세요.");
           if(digits.length < 9) throw new Error("연락처를 정확히 입력해 주세요.");
+          if(!birth) throw new Error("생년월일을 입력해 주세요.");
           var missing = REQUIRED_KEYS.some(function(k){ return !consents[k]; });
           if(missing) throw new Error("필수 동의 항목에 동의해 주세요.");
           if(signature.indexOf("data:image/") !== 0) throw new Error("서명을 남겨 주세요.");
@@ -710,7 +713,7 @@
             name: name,
             phone: phone,
             phone_digits: digits,
-            birth: storeText(data.birth, 12),
+            birth: birth,
             treat_date: storeText(data.treat_date, 12),
             gender: (data.gender === "f" || data.gender === "m") ? data.gender : "",
             areas: areas,
@@ -1158,6 +1161,11 @@
       setFieldError("f-phone", "e-phone", false);
     }
 
+    var birth = $("#fld-birth").value;
+    var birthBad = !birth;
+    setFieldError("f-birth", "e-birth", birthBad);
+    if(birthBad) problems.push({sel:"#fld-birth", msg:"생년월일을 입력해 주세요."});
+
     var reqMissing = $$('.c-in[data-required="1"]', consentList).some(function(cb){ return !cb.checked; });
     $("#e-consent").classList.toggle("show", reqMissing);
     if(reqMissing) problems.push({sel:"#consent-list", msg:"필수 동의 항목에 모두 동의해 주세요."});
@@ -1253,11 +1261,11 @@
     strokes = [];
     fitCanvas();
     redraw();
-    ["e-name", "e-phone", "e-consent", "e-sig"].forEach(function(id){
+    ["e-name", "e-phone", "e-birth", "e-consent", "e-sig"].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.classList.remove("show");
     });
-    ["f-name", "f-phone"].forEach(function(id){
+    ["f-name", "f-phone", "f-birth"].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.classList.remove("invalid");
     });
