@@ -325,6 +325,22 @@
                 <input type="date" id="fld-date" name="treat_date">
               </div>
             </div>
+            <div class="field" style="margin-top:14px">
+              <span class="fl">방문 경로</span>
+              <div class="chips" id="visit-chips" role="group" aria-label="방문 경로">
+                <button type="button" class="chip" data-visit="search" aria-pressed="false">검색</button>
+                <button type="button" class="chip" data-visit="insta" aria-pressed="false">인스타</button>
+                <button type="button" class="chip" data-visit="blog" aria-pressed="false">블로그</button>
+                <button type="button" class="chip" data-visit="map" aria-pressed="false">지도</button>
+                <button type="button" class="chip" data-visit="referral" aria-pressed="false">소개</button>
+              </div>
+              <div id="visit-search-wrap" hidden style="margin-top:10px">
+                <input type="text" id="fld-visit-search" maxlength="60" placeholder="무엇으로 검색하셨나요? (예: 세종 왁싱, 아야나뷰티)" autocomplete="off">
+              </div>
+              <div id="visit-ref-wrap" hidden style="margin-top:10px">
+                <input type="text" id="fld-visit-ref" maxlength="60" placeholder="소개해 주신 분 성함을 입력해 주세요" autocomplete="off">
+              </div>
+            </div>
           </section>
 
           <section class="card">
@@ -626,6 +642,8 @@
       preg_due: c.preg_due || "",
       wax_exp: c.wax_exp || "",
       wax_recent: c.wax_recent || "",
+      visit_route: c.visit_route || "",
+      visit_detail: c.visit_detail || "",
       checks: (c.checks && typeof c.checks === "object") ? c.checks : {},
       consents: (c.consents && typeof c.consents === "object") ? c.consents : {}
     };
@@ -695,6 +713,10 @@
           var waxExp = (data.wax_exp === "first" || data.wax_exp === "before") ? data.wax_exp : "";
           var waxRecent = (waxExp === "before" && (data.wax_recent === "within2m" || data.wax_recent === "over2m"))
             ? data.wax_recent : "";
+          var visitRouteIn = (data.visit_route === "search" || data.visit_route === "insta" || data.visit_route === "blog" || data.visit_route === "map" || data.visit_route === "referral")
+            ? data.visit_route : "";
+          var visitDetailIn = (visitRouteIn === "search" || visitRouteIn === "referral")
+            ? storeText(data.visit_detail, 60) : "";
 
           var birth = storeText(data.birth, 12);
           if(!name) throw new Error("성명을 입력해 주세요.");
@@ -721,6 +743,8 @@
             preg_due: pregDue,
             wax_exp: waxExp,
             wax_recent: waxRecent,
+            visit_route: visitRouteIn,
+            visit_detail: visitDetailIn,
             checks: checks,
             consents: consents,
             signature: signature
@@ -1006,6 +1030,44 @@
   }
   if(pregChk) pregChk.addEventListener("change", function(){ syncPreg(); });
 
+  /* ---------- 방문 경로 ---------- */
+  var visitBox = $("#visit-chips");
+  var visitSearchWrap = $("#visit-search-wrap");
+  var visitRefWrap = $("#visit-ref-wrap");
+  var visitRoute = "";
+
+  function paintVisit(){
+    if(!visitBox) return;
+    $$("button[data-visit]", visitBox).forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-visit") === visitRoute ? "true" : "false");
+    });
+    if(visitSearchWrap) visitSearchWrap.hidden = (visitRoute !== "search");
+    if(visitRefWrap) visitRefWrap.hidden = (visitRoute !== "referral");
+    if(visitRoute !== "search" && $("#fld-visit-search")) $("#fld-visit-search").value = "";
+    if(visitRoute !== "referral" && $("#fld-visit-ref")) $("#fld-visit-ref").value = "";
+  }
+
+  if(visitBox){
+    visitBox.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-visit]");
+      if(!b) return;
+      var v = b.getAttribute("data-visit");
+      visitRoute = (visitRoute === v) ? "" : v;
+      paintVisit();
+      if(visitRoute === "search" && $("#fld-visit-search")){
+        setTimeout(function(){ $("#fld-visit-search").focus(); }, 60);
+      } else if(visitRoute === "referral" && $("#fld-visit-ref")){
+        setTimeout(function(){ $("#fld-visit-ref").focus(); }, 60);
+      }
+    });
+  }
+
+  function currentVisitDetail(){
+    if(visitRoute === "search" && $("#fld-visit-search")) return $("#fld-visit-search").value.trim();
+    if(visitRoute === "referral" && $("#fld-visit-ref")) return $("#fld-visit-ref").value.trim();
+    return "";
+  }
+
   /* ---------- signature ---------- */
   var canvas = $("#sig");
   var ctx = canvas.getContext("2d");
@@ -1216,6 +1278,8 @@
       preg_due: checks.pregnant ? ($("#fld-preg-due").value || "") : "",
       wax_exp: waxExp,
       wax_recent: waxRecent,
+      visit_route: visitRoute,
+      visit_detail: currentVisitDetail(),
       consents: consents,
       signature: signatureDataURL()
     };
@@ -1258,6 +1322,8 @@
     waxExp = "";
     waxRecent = "";
     paintWax();
+    visitRoute = "";
+    paintVisit();
     strokes = [];
     fitCanvas();
     redraw();
@@ -1367,12 +1433,26 @@
     return v === "within2m" ? "2달 이내 받음" : (v === "over2m" ? "2달 지남" : "");
   }
 
+  function visitRouteLabel(v){
+    var map = {search:"검색", insta:"인스타", blog:"블로그", map:"지도", referral:"소개"};
+    return map[v] || "";
+  }
+
+  function visitDisplay(route, detail){
+    var label = visitRouteLabel(route);
+    if(!label) return "";
+    if(!detail) return label;
+    if(route === "search") return label + " (검색어: " + detail + ")";
+    if(route === "referral") return label + " (소개자: " + detail + ")";
+    return label;
+  }
+
   function csvCell(v){
     return '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
   }
 
   function downloadCSV(items){
-    var head = ["접수일시","시술일","성명","연락처","생년월일","성별","시술부위",
+    var head = ["접수일시","시술일","성명","연락처","생년월일","방문 경로","검색어/소개자","성별","시술부위",
                 "왁싱 경험","최근 2달 이내 왁싱","불편사항",
                 "임신 주차","출산 예정일",
                 "개인정보","민감정보","사진촬영·보관","사진홍보","시술동의","시술안내","서명"];
@@ -1388,6 +1468,8 @@
         c.name || "",
         c.phone || "",
         c.birth || "",
+        visitRouteLabel(c.visit_route),
+        c.visit_detail || "",
         genderLabel(c.gender),
         (c.areas || []).join(" / "),
         waxExpLabel(c.wax_exp),
@@ -1461,6 +1543,7 @@
         '<div class="kv"><span>연락처</span><span>' + esc(c.phone) + "</span></div>" +
         '<div class="kv"><span>생년월일</span><span>' + esc(c.birth || "미기재") + "</span></div>" +
         '<div class="kv"><span>시술일</span><span>' + esc(c.treat_date || "미기재") + "</span></div>" +
+        '<div class="kv"><span>방문 경로</span><span>' + esc(visitDisplay(c.visit_route, c.visit_detail) || "미기재") + "</span></div>" +
         '<div class="kv"><span>성별</span><span>' + esc(genderLabel(c.gender) || "미기재") + "</span></div>" +
         '<div class="kv"><span>시술 부위</span><span>' + esc(areas) + "</span></div>" +
         '<div class="kv"><span>왁싱 시술 경험</span><span>' + esc(waxExpLabel(c.wax_exp) || "미기재") + "</span></div>" +
@@ -1527,6 +1610,7 @@
   syncConsentUI();
   syncPreg();
   paintWax();
+  paintVisit();
   requestAnimationFrame(fitCanvas);
   setTimeout(fitCanvas, 120);
 })();
