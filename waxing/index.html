@@ -152,6 +152,10 @@
   .exp-sub{margin-top:13px;padding-top:13px;border-top:1px dashed var(--line)}
   .exp-sub[hidden]{display:none}
   .exp-lead{margin-top:14px}
+  /* 왁싱 속도 */
+  .speed-field{margin-top:16px}
+  .speed-seg{max-width:320px}
+  .speed-seg button{min-height:46px;font-size:15px}
   @media (max-width:380px){
     .exp-box{padding:11px}
     .exp-box .seg{gap:3px;padding:3px}
@@ -354,6 +358,14 @@
             <div id="area-groups"></div>
             <div id="etc-wrap" hidden style="margin-top:10px">
               <input type="text" id="fld-area-etc" placeholder="그 외 부위 직접 입력 (예: 턱, 등 전체)" autocomplete="off">
+            </div>
+            <div class="field speed-field">
+              <span class="fl">왁싱 속도</span>
+              <div class="seg speed-seg" id="speed-seg" role="group" aria-label="왁싱 속도">
+                <button type="button" data-speed="quick" aria-pressed="false">퀵</button>
+                <button type="button" data-speed="normal" aria-pressed="false">일반</button>
+              </div>
+              <p class="price-note">오늘 원하시는 시술 속도를 하나 골라 주세요.</p>
             </div>
           </section>
 
@@ -642,6 +654,7 @@
       preg_due: c.preg_due || "",
       wax_exp: c.wax_exp || "",
       wax_recent: c.wax_recent || "",
+      wax_speed: c.wax_speed || "",
       visit_route: c.visit_route || "",
       visit_detail: c.visit_detail || "",
       checks: (c.checks && typeof c.checks === "object") ? c.checks : {},
@@ -717,6 +730,8 @@
             ? data.visit_route : "";
           var visitDetailIn = (visitRouteIn === "search" || visitRouteIn === "referral")
             ? storeText(data.visit_detail, 60) : "";
+          var waxSpeedIn = (data.wax_speed === "quick" || data.wax_speed === "normal") ? data.wax_speed
+            : (data.wax_speed === "퀵" ? "quick" : (data.wax_speed === "일반" ? "normal" : ""));
 
           var birth = storeText(data.birth, 12);
           if(!name) throw new Error("성명을 입력해 주세요.");
@@ -745,6 +760,7 @@
             wax_recent: waxRecent,
             visit_route: visitRouteIn,
             visit_detail: visitDetailIn,
+            wax_speed: waxSpeedIn,
             checks: checks,
             consents: consents,
             signature: signature
@@ -1068,6 +1084,33 @@
     return "";
   }
 
+  /* ---------- 왁싱 속도 ---------- */
+  var speedSeg = $("#speed-seg");
+  var waxSpeed = "";
+
+  function paintSpeed(){
+    if(!speedSeg) return;
+    $$("button[data-speed]", speedSeg).forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-speed") === waxSpeed ? "true" : "false");
+    });
+  }
+
+  if(speedSeg){
+    speedSeg.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-speed]");
+      if(!b) return;
+      var v = b.getAttribute("data-speed");
+      waxSpeed = (waxSpeed === v) ? "" : v;
+      paintSpeed();
+    });
+  }
+
+  function waxSpeedLabel(v){
+    if(v === "quick" || v === "퀵") return "퀵";
+    if(v === "normal" || v === "일반") return "일반";
+    return "";
+  }
+
   /* ---------- signature ---------- */
   var canvas = $("#sig");
   var ctx = canvas.getContext("2d");
@@ -1280,6 +1323,7 @@
       wax_recent: waxRecent,
       visit_route: visitRoute,
       visit_detail: currentVisitDetail(),
+      wax_speed: waxSpeed,
       consents: consents,
       signature: signatureDataURL()
     };
@@ -1324,6 +1368,8 @@
     paintWax();
     visitRoute = "";
     paintVisit();
+    waxSpeed = "";
+    paintSpeed();
     strokes = [];
     fitCanvas();
     redraw();
@@ -1388,10 +1434,11 @@
     box.innerHTML = items.map(function(c){
       var areaTxt = (c.areas && c.areas.length) ? esc(c.areas.slice(0, 2).join(" · ")) + (c.areas.length > 2 ? " 외 " + (c.areas.length - 2) : "") : "부위 미기재";
       var gTxt = genderLabel(c.gender);
+      var spTxt = waxSpeedLabel(c.wax_speed);
       return '<button type="button" class="row" data-id="' + c.id + '">' +
         '<span>' +
           '<span class="nm">' + esc(c.name) + '<span class="pill">' + areaTxt + "</span></span>" +
-          '<span class="meta">' + (gTxt ? esc(gTxt) + " · " : "") + esc(c.phone) + " · 시술일 " + esc(c.treat_date || "-") + "</span>" +
+          '<span class="meta">' + (gTxt ? esc(gTxt) + " · " : "") + (spTxt ? esc(spTxt) + " · " : "") + esc(c.phone) + " · 시술일 " + esc(c.treat_date || "-") + "</span>" +
         "</span>" +
         '<span class="when">' + esc(fmtWhen(c.created_at)) + "</span>" +
       "</button>";
@@ -1452,7 +1499,7 @@
   }
 
   function downloadCSV(items){
-    var head = ["접수일시","시술일","성명","연락처","생년월일","방문 경로","검색어/소개자","성별","시술부위",
+    var head = ["접수일시","시술일","성명","연락처","생년월일","방문 경로","검색어/소개자","성별","시술부위","왁싱 속도",
                 "왁싱 경험","최근 2달 이내 왁싱","불편사항",
                 "임신 주차","출산 예정일",
                 "개인정보","민감정보","사진촬영·보관","사진홍보","시술동의","시술안내","서명"];
@@ -1472,6 +1519,7 @@
         c.visit_detail || "",
         genderLabel(c.gender),
         (c.areas || []).join(" / "),
+        waxSpeedLabel(c.wax_speed),
         waxExpLabel(c.wax_exp),
         c.wax_exp === "before" ? (waxRecentLabel(c.wax_recent) || "미선택") : "",
         ck || "없음",
@@ -1546,6 +1594,7 @@
         '<div class="kv"><span>방문 경로</span><span>' + esc(visitDisplay(c.visit_route, c.visit_detail) || "미기재") + "</span></div>" +
         '<div class="kv"><span>성별</span><span>' + esc(genderLabel(c.gender) || "미기재") + "</span></div>" +
         '<div class="kv"><span>시술 부위</span><span>' + esc(areas) + "</span></div>" +
+        '<div class="kv"><span>왁싱 속도</span><span>' + esc(waxSpeedLabel(c.wax_speed) || "미기재") + "</span></div>" +
         '<div class="kv"><span>왁싱 시술 경험</span><span>' + esc(waxExpLabel(c.wax_exp) || "미기재") + "</span></div>" +
         (c.wax_exp === "before"
           ? '<div class="kv"><span>최근 2달 이내 왁싱</span><span>' + esc(waxRecentLabel(c.wax_recent) || "미기재") + "</span></div>"
@@ -1611,6 +1660,7 @@
   syncPreg();
   paintWax();
   paintVisit();
+  paintSpeed();
   requestAnimationFrame(fitCanvas);
   setTimeout(fitCanvas, 120);
 })();
