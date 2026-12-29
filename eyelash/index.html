@@ -131,7 +131,6 @@
   @media (min-width:420px){ .style-grid{grid-template-columns:1fr 1fr;gap:9px} }
   .style-grid .pick{margin-bottom:0;min-height:60px;align-items:center}
   .style-grid .pick .t{font-size:15.5px}
-  @media (min-width:420px){ .style-grid .pick:last-child:nth-child(odd){grid-column:1 / -1} }
   .style-grid.invalid .pick{border-color:var(--err)}
 
   /* checkbox rows */
@@ -414,17 +413,21 @@
             <p class="sub">가장 원하시는 느낌 하나를 골라 주세요. 상담에서 함께 조정할 수 있어요.</p>
 
             <div class="style-grid" id="style-chips">
-              <button type="button" class="pick" data-group="style" data-value="자연스럽게" aria-pressed="false">
+              <button type="button" class="pick" data-group="style" data-value="내추럴 연장 (리터치 불가)" aria-pressed="false">
                 <span class="box" aria-hidden="true"></span>
-                <span><span class="t">자연스럽게</span><span class="s">있는 그대로, 부담 없이</span></span>
+                <span><span class="t">내추럴 연장 (리터치 불가)</span></span>
               </button>
-              <button type="button" class="pick" data-group="style" data-value="또렷하게" aria-pressed="false">
+              <button type="button" class="pick" data-group="style" data-value="베이직 연장" aria-pressed="false">
                 <span class="box" aria-hidden="true"></span>
-                <span><span class="t">또렷하게</span><span class="s">선명하고 또렷한 눈매</span></span>
+                <span><span class="t">베이직 연장</span></span>
               </button>
-              <button type="button" class="pick" data-group="style" data-value="화려하게" aria-pressed="false">
+              <button type="button" class="pick" data-group="style" data-value="볼륨 연장" aria-pressed="false">
                 <span class="box" aria-hidden="true"></span>
-                <span><span class="t">화려하게</span><span class="s">풍성하고 화려한 느낌</span></span>
+                <span><span class="t">볼륨 연장</span></span>
+              </button>
+              <button type="button" class="pick" data-group="style" data-value="디자인 연장(마스카라,펌포인트,애니메연장)" aria-pressed="false">
+                <span class="box" aria-hidden="true"></span>
+                <span><span class="t">디자인 연장(마스카라,펌포인트,애니메연장)</span></span>
               </button>
             </div>
             <p class="err" id="e-style">원하는 스타일을 하나 골라 주세요.</p>
@@ -552,9 +555,9 @@
   var SURVEY_KEYS = ["done_lash", "done_led", "watery", "weak", "rub", "side_sleep"];
   var PRE_KEYS = ["lasik", "dry", "double", "eyeline", "filler", "laser"];
   var VISIT_KEYS = ["검색", "인스타", "블로그", "지도", "소개"];
-  var STYLE_KEYS = ["자연스럽게", "또렷하게", "화려하게"];
-  /* 2026-12-29 선택지에서 뺀 값. 캐시된 옛 페이지가 보낸 경우에만 저장을 허용한다. */
-  var RETIRED_STYLE_KEYS = ["원장님 추천"];
+  var STYLE_KEYS = ["내추럴 연장 (리터치 불가)", "베이직 연장", "볼륨 연장", "디자인 연장(마스카라,펌포인트,애니메연장)"];
+  /* 2026-12-29 이전 선택지. 캐시된 옛 페이지가 보낸 경우에만 저장을 허용하고, 저장된 과거 기록은 그대로 보여 준다. */
+  var RETIRED_STYLE_KEYS = ["자연스럽게", "또렷하게", "화려하게", "원장님 추천"];
   var LEGACY_STYLE_KEYS = ["내추럴 연장 (한 쪽당 50모) 100모 · 리터치X", "베이직 연장 (한 쪽당 70모) 140모", "볼륨 연장 (한 쪽당 90모) 180모", "마스카라 연장", "펌 포인트 연장 · 리터치 X", "애니메 연장"];
   var PREV_KEYS = ["일반연장", "디자인연장 (마스카라 / 펌 포인트 / 애니메 등)", "볼륨연장 (2D / 3D / 풀 애니메 등)"];
   var UNDER_KEYS = ["자연스럽게 (한 쪽당 10모)", "풍성하고 티나게 (한 쪽당 20모)"];
