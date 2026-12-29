@@ -437,13 +437,6 @@
               <button type="button" data-under="유" aria-pressed="false">유</button>
               <button type="button" data-under="무" aria-pressed="false">무</button>
             </div>
-
-            <div class="divider"></div>
-
-            <div class="field">
-              <label class="fl" for="fld-memo">요청 메모 <span class="opt">선택</span></label>
-              <input type="text" id="fld-memo" placeholder="예) 앞머리 쪽은 짧게 해주세요" maxlength="80" autocomplete="off">
-            </div>
           </section>
 
         </div><!-- /col -->
@@ -1136,7 +1129,6 @@
       memory_period: $("#fld-memory").value.trim(),
       style: pickedValues("style")[0] || "",
       underlash: underValue,
-      memo: $("#fld-memo").value.trim(),
       notice_agree: $("#notice-agree").checked,
       signer_name: nameValue,
       signature: signatureDataURL()
@@ -1176,7 +1168,6 @@
     $("#fld-visit-query").value = "";
     $("#fld-visit-referrer").value = "";
     $("#fld-memory").value = "";
-    $("#fld-memo").value = "";
     strokes = [];
     fitCanvas();
     redraw();
@@ -1261,7 +1252,6 @@
       if(hasNewChecks(c)){
         var cc = countChecks(c.checks);
         if(cc) bits.push("주의 " + cc + "건");
-        if(c.memo) bits.push("메모");
       } else {
         /* 이전 양식으로 접수된 상담지 */
         if(c.lash_type) bits.push(c.lash_type);
@@ -1269,6 +1259,8 @@
         if(c.thickness) bits.push("두께 " + c.thickness);
         if(c.lengths) bits.push("길이 " + c.lengths);
       }
+      /* 요청 메모 입력란은 없어졌지만, 그 전에 적혀 저장된 메모가 있으면 표시한다. */
+      if(c.memo) bits.push("메모");
       var meta = esc(c.phone || "-") + (bits.length ? " · " + esc(bits.join(" · ")) : "");
       return '<button type="button" class="row" data-id="' + c.id + '">' +
         '<span>' +
@@ -1504,9 +1496,7 @@
     var styleRows =
       '<div class="kv"><span>원하는 스타일</span><span>' + esc(style || "미기재") + "</span></div>" +
       '<div class="kv"><span>언더래쉬</span><span>' + esc(under) + "</span></div>";
-    if(isNew){
-      styleRows += '<div class="kv col"><span>요청 메모</span><span>' + esc(d.memo || "없음") + "</span></div>";
-    } else {
+    if(!isNew){
       /* 이전 양식의 세부 스타일 값은 저장된 경우에만 보여 준다. */
       var legacyBits = [];
       if(c.lash_type || d.lash_type) legacyBits.push(["모종", c.lash_type || d.lash_type]);
@@ -1518,6 +1508,8 @@
         styleRows += '<div class="kv col"><span>' + esc(pair[0]) + ' <span class="small">(이전 양식)</span></span><span>' + esc(pair[1]) + "</span></div>";
       });
     }
+    /* 요청 메모 입력란은 없어졌지만, 그 전에 적혀 저장된 메모는 그대로 보여 준다. */
+    if(d.memo) styleRows += '<div class="kv col"><span>요청 메모</span><span>' + esc(d.memo) + "</span></div>";
 
     $("#detail-body").innerHTML =
       '<section class="card">' +
