@@ -131,6 +131,8 @@
   @media (min-width:420px){ .style-grid{grid-template-columns:1fr 1fr;gap:9px} }
   .style-grid .pick{margin-bottom:0;min-height:60px;align-items:center}
   .style-grid .pick .t{font-size:15.5px}
+  @media (min-width:420px){ .style-grid .pick:last-child:nth-child(odd){grid-column:1 / -1} }
+  .style-grid.invalid .pick{border-color:var(--err)}
 
   /* checkbox rows */
   .cbox{
@@ -408,7 +410,7 @@
         <div class="col">
 
           <section class="card">
-            <h2>원하는 스타일</h2>
+            <h2>원하는 스타일 <span class="req">*</span></h2>
             <p class="sub">가장 원하시는 느낌 하나를 골라 주세요. 상담에서 함께 조정할 수 있어요.</p>
 
             <div class="style-grid" id="style-chips">
@@ -424,11 +426,8 @@
                 <span class="box" aria-hidden="true"></span>
                 <span><span class="t">화려하게</span><span class="s">풍성하고 화려한 느낌</span></span>
               </button>
-              <button type="button" class="pick" data-group="style" data-value="원장님 추천" aria-pressed="true">
-                <span class="box" aria-hidden="true"></span>
-                <span><span class="t">원장님 추천</span><span class="s">상담 후 원장님이 맞춰 드려요</span></span>
-              </button>
             </div>
+            <p class="err" id="e-style">원하는 스타일을 하나 골라 주세요.</p>
 
             <div class="divider"></div>
 
@@ -560,7 +559,9 @@
   var SURVEY_KEYS = ["done_lash", "done_led", "watery", "weak", "rub", "side_sleep"];
   var PRE_KEYS = ["lasik", "dry", "double", "eyeline", "filler", "laser"];
   var VISIT_KEYS = ["검색", "인스타", "블로그", "지도", "소개"];
-  var STYLE_KEYS = ["자연스럽게", "또렷하게", "화려하게", "원장님 추천"];
+  var STYLE_KEYS = ["자연스럽게", "또렷하게", "화려하게"];
+  /* 2026-12-29 선택지에서 뺀 값. 캐시된 옛 페이지가 보낸 경우에만 저장을 허용한다. */
+  var RETIRED_STYLE_KEYS = ["원장님 추천"];
   var LEGACY_STYLE_KEYS = ["내추럴 연장 (한 쪽당 50모) 100모 · 리터치X", "베이직 연장 (한 쪽당 70모) 140모", "볼륨 연장 (한 쪽당 90모) 180모", "마스카라 연장", "펌 포인트 연장 · 리터치 X", "애니메 연장"];
   var PREV_KEYS = ["일반연장", "디자인연장 (마스카라 / 펌 포인트 / 애니메 등)", "볼륨연장 (2D / 3D / 풀 애니메 등)"];
   var UNDER_KEYS = ["자연스럽게 (한 쪽당 10모)", "풍성하고 티나게 (한 쪽당 20모)"];
@@ -687,7 +688,7 @@
           var memo = storeText(body.memo, 120);
           var visit_paths = storeOrdered(storeList(body.visit_paths, 8, 12), VISIT_KEYS);
           var style = storeText(body.style, 60);
-          if(STYLE_KEYS.indexOf(style) === -1 && LEGACY_STYLE_KEYS.indexOf(style) === -1) style = "";
+          if(STYLE_KEYS.indexOf(style) === -1 && RETIRED_STYLE_KEYS.indexOf(style) === -1 && LEGACY_STYLE_KEYS.indexOf(style) === -1) style = "";
           var underlash = storeText(body.underlash, 4);
           if(underlash !== "유" && underlash !== "무") underlash = "";
           var signer_name = storeText(body.signer_name, 40) || name;
@@ -805,7 +806,8 @@
   }
 
   /* ---------- 선택 그룹 (단일/복수) ---------- */
-  var DEFAULT_STYLE = "원장님 추천";
+  /* 기본 선택 없음: 손님이 직접 고른 스타일만 저장한다. */
+  var DEFAULT_STYLE = "";
   function groupButtons(group){
     return $$('.pick[data-group="' + group + '"], .chip[data-group="' + group + '"]');
   }
@@ -834,6 +836,10 @@
       /* 스타일은 항상 하나가 골라져 있도록 한다. */
       if(group === "style"){
         btn.setAttribute("aria-pressed", "true");
+        var sg = $("#style-chips");
+        if(sg) sg.classList.remove("invalid");
+        var se = $("#e-style");
+        if(se) se.classList.remove("show");
       } else {
         btn.setAttribute("aria-pressed", on ? "false" : "true");
       }
@@ -1071,6 +1077,11 @@
       setFieldError("f-phone", "e-phone", false);
     }
 
+    var styleOk = pickedValues("style").length > 0;
+    $("#style-chips").classList.toggle("invalid", !styleOk);
+    $("#e-style").classList.toggle("show", !styleOk);
+    if(!styleOk) problems.push({sel:"#style-chips", msg:"원하는 스타일을 하나 골라 주세요."});
+
     var noticeOk = $("#notice-agree").checked;
     $("#e-notice").classList.toggle("show", !noticeOk);
     if(!noticeOk) problems.push({sel:"#notice-agree", msg:"안내사항 확인에 동의해 주세요."});
@@ -1123,7 +1134,7 @@
       visit_referrer: $("#fld-visit-referrer").value.trim(),
       checks: checks,
       memory_period: $("#fld-memory").value.trim(),
-      style: pickedValues("style")[0] || DEFAULT_STYLE,
+      style: pickedValues("style")[0] || "",
       underlash: underValue,
       memo: $("#fld-memo").value.trim(),
       notice_agree: $("#notice-agree").checked,
@@ -1169,10 +1180,11 @@
     strokes = [];
     fitCanvas();
     redraw();
-    ["e-name","e-phone","e-notice","e-sig"].forEach(function(id){
+    ["e-name","e-phone","e-style","e-notice","e-sig"].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.classList.remove("show");
     });
+    $("#style-chips").classList.remove("invalid");
     ["f-name","f-phone"].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.classList.remove("invalid");
