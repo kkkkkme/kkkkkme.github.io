@@ -321,6 +321,11 @@
                 <input type="tel" id="fld-phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="off">
                 <p class="err" id="e-phone">연락처를 정확히 입력해 주세요.</p>
               </div>
+              <div class="field" id="f-birth">
+                <label class="fl" for="fld-birth">생년월일 <span class="req">*</span></label>
+                <input type="text" id="fld-birth" name="birth" inputmode="numeric" maxlength="6" placeholder="예) 910105" autocomplete="off">
+                <p class="err" id="e-birth">생년월일 6자리를 입력해 주세요. (예: 910105)</p>
+              </div>
             </div>
 
             <div class="field" style="margin-top:16px">
@@ -708,6 +713,10 @@
 
           if(!name) throw new Error("성함을 입력해 주세요.");
           if(digits.length < 9) throw new Error("연락처를 정확히 입력해 주세요.");
+          if(new_form){
+            var birthErr = birthError(storeText(body.birth, 12));
+            if(birthErr) throw new Error(birthErr);
+          }
           if(!notice_agree) throw new Error("안내사항 확인에 동의해 주세요.");
           if(signature.indexOf("data:image/") !== 0) throw new Error("서명을 남겨 주세요.");
 
@@ -745,7 +754,7 @@
             name: name,
             phone: phone,
             phone_digits: digits,
-            birth: new_form ? "" : storeText(body.birth, 12),
+            birth: storeText(body.birth, 12),
             style: style,
             lash_type: new_form ? "" : lash_type,
             thickness: new_form ? "" : thickness,
@@ -901,6 +910,21 @@
       out = d.slice(0,3) + "-" + d.slice(3);
     }
     this.value = out;
+  });
+
+  /* ---------- 생년월일(6자리) 직접 입력 ---------- */
+  function birthError(v){
+    var s = String(v === null || v === undefined ? "" : v).trim();
+    if(!s) return "생년월일 6자리를 입력해 주세요. (예: 910105)";
+    if(!/^\d{6}$/.test(s)) return "생년월일 6자리 숫자를 입력해 주세요. (예: 910105)";
+    var mm = parseInt(s.slice(2, 4), 10);
+    var dd = parseInt(s.slice(4, 6), 10);
+    if(mm < 1 || mm > 12 || dd < 1 || dd > 31) return "생년월일을 정확히 입력해 주세요. (예: 910105)";
+    return "";
+  }
+  $("#fld-birth").addEventListener("input", function(){
+    var d = this.value.replace(/\D/g, "").slice(0, 6);
+    if(this.value !== d) this.value = d;
   });
 
   /* ---------- 서명자 성함 자동 연동 ---------- */
@@ -1073,6 +1097,13 @@
       setFieldError("f-phone", "e-phone", false);
     }
 
+    var birth = $("#fld-birth").value.replace(/\D/g, "");
+    var birthMsg = birthError(birth);
+    var birthBad = !!birthMsg;
+    if(birthMsg) $("#e-birth").textContent = birthMsg;
+    setFieldError("f-birth", "e-birth", birthBad);
+    if(birthBad) problems.push({sel:"#fld-birth", msg:birthMsg});
+
     var styleOk = pickedValues("style").length > 0;
     $("#style-chips").classList.toggle("invalid", !styleOk);
     $("#e-style").classList.toggle("show", !styleOk);
@@ -1125,6 +1156,7 @@
     var payload = {
       name: nameValue,
       phone: $("#fld-phone").value.trim(),
+      birth: $("#fld-birth").value.replace(/\D/g, ""),
       visit_paths: pickedValues("visit"),
       visit_query: $("#fld-visit-query").value.trim(),
       visit_referrer: $("#fld-visit-referrer").value.trim(),
@@ -1174,12 +1206,12 @@
     strokes = [];
     fitCanvas();
     redraw();
-    ["e-name","e-phone","e-style","e-notice","e-sig"].forEach(function(id){
+    ["e-name","e-phone","e-birth","e-style","e-notice","e-sig"].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.classList.remove("show");
     });
     $("#style-chips").classList.remove("invalid");
-    ["f-name","f-phone"].forEach(function(id){
+    ["f-name","f-phone","f-birth"].forEach(function(id){
       var el = document.getElementById(id);
       if(el) el.classList.remove("invalid");
     });
@@ -1287,7 +1319,7 @@
     "접수일시", "성함", "연락처", "방문경로", "검색어", "소개자",
     "간단 체크", "평소 유지기간", "원하는 스타일", "언더래쉬", "요청 메모",
     "안내사항 동의", "서명자 성함", "서명",
-    "(이전 양식) 생년월일", "(이전 양식) 주소", "(이전 양식) 모종", "(이전 양식) 컬",
+    "생년월일", "(이전 양식) 주소", "(이전 양식) 모종", "(이전 양식) 컬",
     "(이전 양식) 두께", "(이전 양식) 길이", "(이전 양식) 기존 스타일", "(이전 양식) 시술 전 특이사항"
   ];
 
@@ -1472,8 +1504,8 @@
 
     var info =
       '<div class="kv"><span>성함</span><span>' + esc(c.name) + "</span></div>" +
-      '<div class="kv"><span>연락처</span><span>' + esc(c.phone) + "</span></div>";
-    if(c.birth) info += '<div class="kv"><span>생년월일 <span class="small">(이전 양식)</span></span><span>' + esc(c.birth) + "</span></div>";
+      '<div class="kv"><span>연락처</span><span>' + esc(c.phone) + "</span></div>" +
+      '<div class="kv"><span>생년월일</span><span>' + esc(c.birth || "미기재") + "</span></div>";
     if(d.address) info += '<div class="kv"><span>간단한 주소 <span class="small">(이전 양식)</span></span><span>' + esc(d.address) + "</span></div>";
     info += '<div class="kv"><span>방문경로</span><span>' + esc(visit) + "</span></div>";
 
