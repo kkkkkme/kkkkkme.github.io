@@ -307,8 +307,8 @@
               </div>
               <div class="field" id="f-birth">
                 <label class="fl" for="fld-birth">생년월일 <span class="req">*</span></label>
-                <input type="date" id="fld-birth" name="birth">
-                <p class="err" id="e-birth">생년월일을 입력해 주세요.</p>
+                <input type="text" id="fld-birth" name="birth" inputmode="numeric" maxlength="6" placeholder="예) 910105" autocomplete="off">
+                <p class="err" id="e-birth">생년월일 6자리를 입력해 주세요. (예: 910105)</p>
               </div>
               <div class="field">
                 <label class="fl" for="fld-address">간단한 주소 <span class="opt">선택</span></label>
@@ -697,7 +697,8 @@
 
           if(!name) throw new Error("성함을 입력해 주세요.");
           if(digits.length < 9) throw new Error("연락처를 정확히 입력해 주세요.");
-          if(!birth) throw new Error("생년월일을 입력해 주세요.");
+          var birthErr = birthError(birth);
+          if(birthErr) throw new Error(birthErr);
           var missing = CONSENT_REQUIRED.some(function(k){ return !consents[k]; });
           if(missing) throw new Error("필수 동의 항목에 동의해 주세요.");
           if(signature.indexOf("data:image/") !== 0) throw new Error("서명을 남겨 주세요.");
@@ -941,6 +942,21 @@
     this.value = out;
   });
 
+  /* ---------- 생년월일(6자리) 직접 입력 ---------- */
+  function birthError(v){
+    var s = String(v === null || v === undefined ? "" : v).trim();
+    if(!s) return "생년월일 6자리를 입력해 주세요. (예: 910105)";
+    if(!/^\d{6}$/.test(s)) return "생년월일 6자리 숫자를 입력해 주세요. (예: 910105)";
+    var mm = parseInt(s.slice(2, 4), 10);
+    var dd = parseInt(s.slice(4, 6), 10);
+    if(mm < 1 || mm > 12 || dd < 1 || dd > 31) return "생년월일을 정확히 입력해 주세요. (예: 910105)";
+    return "";
+  }
+  $("#fld-birth").addEventListener("input", function(){
+    var d = this.value.replace(/\D/g, "").slice(0, 6);
+    if(this.value !== d) this.value = d;
+  });
+
   /* ---------- 서명자 성함 자동 연동 ---------- */
   var signerTouched = false;
   $("#fld-signer").addEventListener("input", function(){ signerTouched = true; });
@@ -1110,10 +1126,12 @@
       setFieldError("f-phone", "e-phone", false);
     }
 
-    var birth = $("#fld-birth").value;
-    var birthBad = !birth;
+    var birth = $("#fld-birth").value.replace(/\D/g, "");
+    var birthMsg = birthError(birth);
+    var birthBad = !!birthMsg;
+    if(birthMsg) $("#e-birth").textContent = birthMsg;
     setFieldError("f-birth", "e-birth", birthBad);
-    if(birthBad) problems.push({sel:"#fld-birth", msg:"생년월일을 입력해 주세요."});
+    if(birthBad) problems.push({sel:"#fld-birth", msg:birthMsg});
 
     var reqMissing = $$('.c-in[data-required="1"]', consentList).some(function(cb){ return !cb.checked; });
     $("#e-consent").classList.toggle("show", reqMissing);
@@ -1169,7 +1187,7 @@
     var payload = {
       name: $("#fld-name").value.trim(),
       phone: $("#fld-phone").value.trim(),
-      birth: $("#fld-birth").value,
+      birth: $("#fld-birth").value.replace(/\D/g, ""),
       address: $("#fld-address").value.trim(),
       visit_paths: pickedValues("visit"),
       visit_query: $("#fld-visit-query").value.trim(),
