@@ -78,11 +78,13 @@
   /* fields */
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media (max-width:520px){ .grid-2{grid-template-columns:1fr} }
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:640px){ .grid-3{grid-template-columns:1fr} }
   .field{min-width:0}
   .fl{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)}
   .req{color:var(--accent);font-weight:700}
   .opt{color:var(--muted);font-weight:500;font-size:12px}
-  input[type=text],input[type=tel],input[type=number],input[type=date],input[type=search]{
+  input[type=text],input[type=tel],input[type=number],input[type=search]{
     width:100%;background:var(--field);border:1px solid var(--line);border-radius:11px;
     padding:12px 13px;font:inherit;font-size:16px;color:var(--ink);min-height:48px;
     appearance:none;-webkit-appearance:none;
@@ -308,7 +310,7 @@
           <section class="card">
             <h2>고객 기본 정보</h2>
             <p class="sub">시술 상담과 사후관리 안내에 사용됩니다.</p>
-            <div class="grid-2">
+            <div class="grid-3">
               <div class="field" id="f-name">
                 <label class="fl" for="fld-name">성명 <span class="req">*</span></label>
                 <input type="text" id="fld-name" name="name" placeholder="홍길동" autocomplete="off" enterkeyhint="next">
@@ -323,10 +325,6 @@
                 <label class="fl" for="fld-birth">생년월일 <span class="req">*</span></label>
                 <input type="text" id="fld-birth" name="birth" inputmode="numeric" maxlength="6" placeholder="예) 910105" autocomplete="off">
                 <p class="err" id="e-birth">생년월일 6자리를 입력해 주세요. (예: 910105)</p>
-              </div>
-              <div class="field">
-                <label class="fl" for="fld-date">시술일</label>
-                <input type="date" id="fld-date" name="treat_date">
               </div>
             </div>
             <div class="field" style="margin-top:14px">
@@ -1341,7 +1339,6 @@
       name: $("#fld-name").value.trim(),
       phone: $("#fld-phone").value.trim(),
       birth: $("#fld-birth").value.replace(/\D/g, ""),
-      treat_date: $("#fld-date").value || todayStr(),
       gender: gender,
       areas: selectedAreas(),
       checks: checks,
@@ -1383,7 +1380,6 @@
 
   function resetForm(){
     $("#consent-form").reset();
-    $("#fld-date").value = todayStr();
     selected = [];
     gender = "";
     $$("button[data-gender]", segBox).forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
@@ -1682,7 +1678,6 @@
   });
 
   /* ---------- init ---------- */
-  $("#fld-date").value = todayStr();
   renderAreas();
   syncConsentUI();
   syncPreg();
